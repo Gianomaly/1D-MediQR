@@ -1,26 +1,6 @@
 <?php
-// session_start();
-// include 'db_connect.php';
-// if ($_SERVER["REQUEST_METHOD"] == "POST") {
-//     $email = $_POST['email'];
-//     $password = $_POST['password'];
-//     $sql = "SELECT id, username, password FROM users WHERE email=?";
-//     $stmt = $conn->prepare($sql);
-//     $stmt->bind_param("s", $email);
-//     $stmt->execute();
-//     $stmt->store_result();
-//     $stmt->bind_result($id, $username, $hashed_password);
-//     if ($stmt->fetch() && password_verify($password, $hashed_password)) {
-//         $_SESSION['id'] = $id;
-//         $_SESSION['username'] = $username;
-//         echo "Login successful! Welcome, " . $username;
-//     } else {
-//         echo "Invalid email or password.";
-//     }
-// }
-
 session_start();
-include 'db_connect.php'; // Make sure this connects correctly
+include 'db_connect.php';
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $email = $_POST['email'];
@@ -43,24 +23,22 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $stmt->fetch();
 
         if (password_verify($password, $hashed_password)) {
-            // ✅ Create session variables
+            // Create session variables
             $_SESSION['id'] = $id;
             $_SESSION['username'] = $username;
 
-            // ✅ Redirect to dashboard.html
+            // Redirect to dashboard
             header("Location: dashboard.php");
             exit;
         } else {
-            // ❌ Wrong password
+            // Wrong password
             echo "<script>alert('Invalid password!'); window.location='login.html';</script>";
         }
     } else {
-        // ❌ Email not found
+        // Email not found
         echo "<script>alert('Email not found!'); window.location='login.html';</script>";
     }
 
     $stmt->close();
     $conn->close();
 }
-
-
