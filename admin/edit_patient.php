@@ -44,7 +44,7 @@ $toLines = static function(array $rows, array $fields): string {
 };
 ?>
 <!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="csrf-token" content="<?= eh($_SESSION['csrf_token']) ?>"><title>Edit Patient | MediQR</title><link rel="stylesheet" href="admin.css">
+<meta name="csrf-token" content="<?= eh($_SESSION['csrf_token']) ?>"><title>Edit Patient | MediQR</title><link rel="stylesheet" href="admin.css?v=clinical1">
 <style>
 body.patient-profile-page{height:auto;min-height:100vh;overflow-x:hidden;overflow-y:auto}
 .edit-wrap{max-width:1000px;margin:auto;padding:30px 22px}.edit-card{background:#fff;padding:26px;border:1px solid #e8edf3;border-radius:14px}
@@ -96,7 +96,7 @@ body.patient-profile-page{height:auto;min-height:100vh;overflow-x:hidden;overflo
 <div class="clinical-section" data-clinical-section="diagnoses"><div class="clinical-section-heading"><h4>Diagnoses</h4><button type="button" class="add-record" data-add-record>+ Add diagnosis</button></div><div class="clinical-rows"></div></div>
 <div class="clinical-section" data-clinical-section="labs"><div class="clinical-section-heading"><h4>Laboratory results</h4><button type="button" class="add-record" data-add-record>+ Add result</button></div><div class="clinical-rows"></div></div>
 <div class="edit-actions"><a class="edit-btn secondary" href="patient_profile.php?id=<?= (int)$id ?>">Cancel</a><button class="edit-btn primary" type="submit">Save Changes</button></div></form></main>
-<script src="clinical-fields.js"></script>
+<script src="clinical-fields.js?v=clinical1"></script>
 <script>
 const initialClinical = <?= json_encode($clinicalForForm, JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_AMP|JSON_HEX_QUOT) ?>;
 initClinicalFields(document, initialClinical);
