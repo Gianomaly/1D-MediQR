@@ -134,10 +134,11 @@ body {
 /* Filters */
 .filter-chips {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
     margin: 0 4px 18px;
-    overflow-x: auto;
-    padding-bottom: 4px;
+    overflow: visible;
+    padding: 0 0 4px;
 }
 
 .chip {
