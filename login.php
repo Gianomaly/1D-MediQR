@@ -28,6 +28,29 @@ $stmt->execute(['username' => $identifier, 'employee_id' => $identifier]);
 $staff = $stmt->fetch();
 
 if (!$staff || $staff['account_status'] !== 'Active' || !password_verify($password, $staff['password'])) {
+    // Notify active administrators about failed sign-in attempts without exposing passwords.
+    try {
+        $ip = substr((string)($_SERVER['REMOTE_ADDR'] ?? 'Unknown IP'), 0, 45);
+        $attemptedIdentifier = mb_substr($identifier, 0, 100);
+        $reason = !$staff
+            ? 'No matching staff account was found.'
+            : ($staff['account_status'] !== 'Active'
+                ? 'The account is not active (status: ' . $staff['account_status'] . ').'
+                : 'The password did not match the account.');
+        $message = "A sign-in attempt was denied.\nAttempted username/Employee ID: "
+            . $attemptedIdentifier . "\nReason: " . $reason . "\nIP address: " . $ip;
+        $notify = $pdo->prepare("
+            INSERT INTO notifications (staff_id, patient_id, title, message, category, severity)
+            SELECT sa.staff_id, NULL, 'Security alert: failed sign-in attempt', ?, 'System', 'High'
+            FROM staff_accounts sa
+            INNER JOIN staff_roles sr ON sr.role_id = sa.role_id
+            WHERE sa.account_status = 'Active' AND sr.role_name = 'Administrator'
+        ");
+        $notify->execute([$message]);
+    } catch (Throwable $error) {
+        error_log('MediQR failed-login notification error: ' . $error->getMessage());
+    }
+
     header('Location: /index/index.html?error=1');
     exit;
 }
