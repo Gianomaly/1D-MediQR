@@ -122,6 +122,22 @@ try {
     );
     $log->execute([$staffId, $patientId, $ip]);
 
+    // Add a separate audit-trail entry for successful patient-record access.
+    // Keep the description limited to the record identifier; do not copy clinical details.
+    try {
+        $audit = $pdo->prepare(
+            "INSERT INTO activity_logs (staff_id, activity_type, description)
+             VALUES (?, ?, ?)"
+        );
+        $audit->execute([
+            $staffId,
+            'Patient Record Access',
+            'Accessed patient record through the QR scanner. Hospital ID: ' . (string)$patient['hospital_id'] . '.'
+        ]);
+    } catch (Throwable $error) {
+        error_log('MediQR QR activity log error: ' . $error->getMessage());
+    }
+
     $patient['full_name'] = trim(
         $patient['first_name'] . ' ' .
         ($patient['middle_name'] ? $patient['middle_name'] . ' ' : '') .
