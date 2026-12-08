@@ -123,7 +123,7 @@ try {
         $q->execute([$patientId, mb_substr($test, 0, 150), trim($row['result'] ?? '') ?: null, trim($row['reference_range'] ?? '') ?: null, trim($row['remarks'] ?? '') ?: null, (int)$_SESSION['staff_id'], $date ? $date . ' 00:00:00' : null]);
     }
 
-    // Routine patient-registration notifications go to active clinical staff, not administrators.
+    // Send patient-registration notifications to all active clinical staff and administrators, including the administrator who created the record.
     $patientFullName = trim($firstName . ' ' . $lastName);
     $notificationTitle = 'New patient registered: ' . $patientFullName;
     $notificationMessage = 'Hospital ID: ' . $hospitalId . '. A new patient record is available in the MediQR directory.';
@@ -138,9 +138,9 @@ try {
               'Radiologic Technologist', 'Pharmacist', 'Physical Therapist',
               'Respiratory Therapist', 'Nursing Assistant', 'Medical Records Officer'
           )
-          AND sa.staff_id <> ?
+
     ");
-    $notify->execute([$patientId, $notificationTitle, $notificationMessage, (int)$_SESSION['staff_id']]);
+    $notify->execute([$patientId, $notificationTitle, $notificationMessage]);
 
     $log = $pdo->prepare('INSERT INTO activity_logs (staff_id, activity_type, description) VALUES (?, ?, ?)');
     $log->execute([(int)$_SESSION['staff_id'], 'Patient Created', 'Created patient record ID ' . $patientId]);
