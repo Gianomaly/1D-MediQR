@@ -10,18 +10,65 @@ function audit_h($value): string {
 $logs = [];
 $totalLogs = 0;
 $pageError = '';
+$activityFilter = trim((string)($_GET['activity'] ?? ''));
+$staffFilter = filter_var($_GET['staff'] ?? '', FILTER_VALIDATE_INT);
+$dateFrom = trim((string)($_GET['from'] ?? ''));
+$dateTo = trim((string)($_GET['to'] ?? ''));
+$isValidDate = static function (string $value): bool {
+    if ($value === '') return true;
+    $date = DateTime::createFromFormat('!Y-m-d', $value);
+    return $date && $date->format('Y-m-d') === $value;
+};
+if (!$isValidDate($dateFrom)) $dateFrom = '';
+if (!$isValidDate($dateTo)) $dateTo = '';
+if ($staffFilter === false || $staffFilter < 1) $staffFilter = null;
+
+$staffOptions = [];
 try {
-    $totalLogs = (int)$pdo->query('SELECT COUNT(*) FROM activity_logs')->fetchColumn();
-    $query = $pdo->query("
+    $staffOptions = $pdo->query("
+        SELECT sa.staff_id, sa.employee_id, sa.username,
+               sd.first_name, sd.middle_name, sd.last_name
+        FROM staff_accounts sa
+        LEFT JOIN staff_details sd ON sd.staff_id = sa.staff_id
+        ORDER BY sd.first_name, sd.last_name, sa.username
+    ")->fetchAll(PDO::FETCH_ASSOC);
+
+    $where = [];
+    $params = [];
+    if ($activityFilter !== '') {
+        $where[] = 'al.activity_type = ?';
+        $params[] = $activityFilter;
+    }
+    if ($staffFilter !== null) {
+        $where[] = 'al.staff_id = ?';
+        $params[] = $staffFilter;
+    }
+    if ($dateFrom !== '') {
+        $where[] = 'al.created_at >= ?';
+        $params[] = $dateFrom . ' 00:00:00';
+    }
+    if ($dateTo !== '') {
+        $where[] = 'al.created_at < DATE_ADD(?, INTERVAL 1 DAY)';
+        $params[] = $dateTo . ' 00:00:00';
+    }
+    $whereSql = $where ? 'WHERE ' . implode(' AND ', $where) : '';
+
+    $count = $pdo->prepare("SELECT COUNT(*) FROM activity_logs al {$whereSql}");
+    $count->execute($params);
+    $totalLogs = (int)$count->fetchColumn();
+
+    $query = $pdo->prepare("
         SELECT al.activity_id, al.staff_id, al.activity_type, al.description, al.created_at,
                sa.username, sa.employee_id,
                sd.first_name, sd.middle_name, sd.last_name
         FROM activity_logs al
         LEFT JOIN staff_accounts sa ON sa.staff_id = al.staff_id
         LEFT JOIN staff_details sd ON sd.staff_id = al.staff_id
+        {$whereSql}
         ORDER BY al.created_at DESC, al.activity_id DESC
         LIMIT 200
     ");
+    $query->execute($params);
     $logs = $query->fetchAll(PDO::FETCH_ASSOC);
 } catch (PDOException $e) {
     error_log('MediQR activity log page error: ' . $e->getMessage());
@@ -51,7 +98,14 @@ $adminUnreadCount = (int)$unreadQuery->fetchColumn();
 .audit-stat{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:13px 17px;min-width:160px}
 .audit-stat span{display:block;color:#6b7280;font-size:11px}
 .audit-stat strong{font-size:22px;color:#172b4d}
-.audit-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:13px 16px}
+.audit-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:13px 16px;flex-wrap:wrap}
+.audit-filters{display:flex;align-items:end;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:14px}
+.audit-field{display:flex;flex-direction:column;gap:6px;min-width:145px;flex:1}
+.audit-field label{font-size:10px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:.04em}
+.audit-field select,.audit-field input{width:100%;border:1px solid #dbe2ea;border-radius:8px;padding:9px 10px;background:#fff;color:#334155;font-size:12px}
+.audit-filter-btn,.audit-reset-btn{border-radius:8px;padding:10px 14px;font-size:12px;font-weight:700;text-decoration:none;cursor:pointer;border:0;white-space:nowrap}
+.audit-filter-btn{background:#174b7a;color:#fff}.audit-reset-btn{background:#eef2f7;color:#475569}
+
 .audit-search{width:min(360px,100%);border:1px solid #dbe2ea;border-radius:8px;padding:10px 12px;font-size:13px;outline:none}
 .audit-search:focus{border-color:#93c5fd;box-shadow:0 0 0 3px #dbeafe}
 .audit-meta{font-size:11px;color:#6b7280}
@@ -100,9 +154,25 @@ $adminUnreadCount = (int)$unreadQuery->fetchColumn();
         <div class="audit-stat"><span>Total recorded activities</span><strong><?=number_format($totalLogs)?></strong></div>
     </div>
     <?php if($pageError!==''):?><div class="audit-notice"><?=audit_h($pageError)?></div><?php endif;?>
+    <form method="GET" class="audit-filters">
+        <div class="audit-field"><label for="activityFilter">Activity type</label><select name="activity" id="activityFilter"><option value="">All activities</option>
+            <?php foreach (['User Login','User Logout','Patient Created','Patient Updated','Patient Archived','Patient Record Access','QR Scan Denied','Staff Account Approved','Staff Registration Rejected'] as $type): ?>
+                <option value="<?=audit_h($type)?>" <?=$activityFilter===$type?'selected':''?>><?=audit_h($type)?></option>
+            <?php endforeach; ?>
+        </select></div>
+        <div class="audit-field"><label for="staffFilter">Staff member</label><select name="staff" id="staffFilter"><option value="">All staff</option>
+            <?php foreach($staffOptions as $option): $optionName=trim(($option['first_name']??'').' '.($option['middle_name']??'').' '.($option['last_name']??'')); if($optionName==='')$optionName=$option['username']; ?>
+                <option value="<?=(int)$option['staff_id']?>" <?=(string)$staffFilter===(string)$option['staff_id']?'selected':''?>><?=audit_h($optionName.' · '.($option['employee_id']??''))?></option>
+            <?php endforeach; ?>
+        </select></div>
+        <div class="audit-field"><label for="dateFrom">From date</label><input type="date" name="from" id="dateFrom" value="<?=audit_h($dateFrom)?>"></div>
+        <div class="audit-field"><label for="dateTo">To date</label><input type="date" name="to" id="dateTo" value="<?=audit_h($dateTo)?>"></div>
+        <button class="audit-filter-btn" type="submit"><i class="fa-solid fa-filter"></i> Apply filters</button>
+        <a class="audit-reset-btn" href="activity_logs.php">Reset</a>
+    </form>
     <div class="audit-toolbar">
-        <input type="search" id="auditSearch" class="audit-search" placeholder="Search staff, activity, or description..." aria-label="Search activity logs">
-        <span class="audit-meta">Showing the latest <?=count($logs)?> records (maximum 200)</span>
+        <input type="search" id="auditSearch" class="audit-search" placeholder="Search displayed records..." aria-label="Search activity logs">
+        <span class="audit-meta">Showing <?=count($logs)?> of <?=number_format($totalLogs)?> matching records (maximum 200)</span>
     </div>
     <div class="audit-table-wrap">
     <?php if(!$logs):?>
