@@ -11,6 +11,21 @@ function respond(int $status, array $data): void {
     exit;
 }
 
+function notifyAdministrators(PDO $pdo, ?int $patientId, string $message): void {
+    try {
+        $stmt = $pdo->prepare("
+            INSERT INTO notifications (staff_id, patient_id, title, message, category, severity)
+            SELECT a.staff_id, ?, 'Security alert: denied QR scan', ?, 'System', 'High'
+            FROM staff_accounts a
+            INNER JOIN staff_roles r ON r.role_id = a.role_id
+            WHERE a.account_status = 'Active' AND r.role_name = 'Administrator'
+        ");
+        $stmt->execute([$patientId, $message]);
+    } catch (PDOException $e) {
+        error_log('MediQR QR security notification failed: ' . $e->getMessage());
+    }
+}
+
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     respond(405, ['success' => false, 'message' => 'Method not allowed.']);
 }
@@ -45,6 +60,18 @@ $input = json_decode(file_get_contents('php://input'), true);
 $payload = trim((string)($input['qr_data'] ?? ''));
 
 if (!preg_match('/^MEDIQR:([a-f0-9]{64})$/i', $payload, $matches)) {
+    $ip = substr((string)($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45);
+    try {
+        $log = $pdo->prepare(
+            "INSERT INTO access_logs (staff_id, patient_id, action, access_status, ip_address)
+             VALUES (?, NULL, 'QR Patient Lookup', 'Denied', ?)"
+        );
+        $log->execute([$staffId, $ip]);
+    } catch (PDOException $e) {
+        error_log('MediQR invalid QR access log failed: ' . $e->getMessage());
+    }
+    $staffLabel = trim((string)($_SESSION['staff_name'] ?? $_SESSION['username'] ?? 'Unknown staff'));
+    notifyAdministrators($pdo, null, 'Staff member: ' . $staffLabel . ' (' . $role . '). Reason: submitted QR data was not in the valid MediQR format.');
     respond(422, ['success' => false, 'message' => 'This is not a valid MediQR patient code.']);
 }
 
@@ -76,6 +103,16 @@ try {
              VALUES (?, ?, 'QR Patient Lookup', 'Denied', ?)"
         );
         $log->execute([$staffId, $patientId, $ip]);
+        $staffLabel = trim((string)($_SESSION['staff_name'] ?? $_SESSION['username'] ?? 'Unknown staff'));
+        $reason = !$patient
+            ? 'QR token was not found or is no longer active.'
+            : 'QR code belongs to an archived patient record.';
+        $patientLabel = $patient ? ' Hospital ID: ' . (string)$patient['hospital_id'] . '.' : '';
+        notifyAdministrators(
+            $pdo,
+            $patientId,
+            'Staff member: ' . $staffLabel . ' (' . $role . '). ' . $reason . $patientLabel
+        );
         respond(404, ['success' => false, 'message' => 'No active patient record was found for this QR code. The code may be invalid, revoked, or archived.']);
     }
 
