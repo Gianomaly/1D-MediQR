@@ -34,13 +34,13 @@
                         <i class="fa-solid fa-user"></i>
                     </div>
                     <div class="patient-bio-info">
-                        <h2>Juan Dela Cruz</h2>
-                        <span class="patient-id">Patient ID: <strong>P-1024</strong></span>
+                        <h2 id="patientName">Loading patient...</h2>
+                        <span class="patient-id">Patient ID: <strong id="patientId">—</strong></span>
                         <div class="patient-tags">
-                            <span class="tag">AGE <strong>45</strong></span>
-                            <span class="tag">SEX <strong>Male</strong></span>
-                            <span class="tag">BLOOD TYPE <strong>O+</strong></span>
-                            <span class="tag">WARD <strong>3A</strong></span>
+                            <span class="tag">AGE <strong id="patientAge">—</strong></span>
+                            <span class="tag">SEX <strong id="patientSex">—</strong></span>
+                            <span class="tag">BLOOD TYPE <strong id="patientBloodType">—</strong></span>
+                            <span class="tag">WARD <strong id="patientWard">—</strong></span>
                         </div>
                     </div>
                 </div>
@@ -48,26 +48,26 @@
                 <div class="auth-access-banner">
                     <div class="auth-left">
                         <i class="fa-solid fa-lock"></i>
-                        <span>Authorized Access</span>
+                        <span id="accessLabel">Preview Mode</span>
                     </div>
                     <div class="auth-right">
                         <span class="status-dot"></span>
-                        <span>Access Level: <strong>Nurse</strong></span>
+                        <span>Access Level: <strong id="accessLevel">Not verified</strong></span>
                     </div>
                 </div>
 
                 <div class="admission-banner">
                     <div class="admission-col">
                         <span class="col-label">ADMITTED</span>
-                        <span class="col-val">September 7, 2026</span>
+                        <span class="col-val" id="admissionDate">—</span>
                     </div>
                     <div class="admission-col">
                         <span class="col-label">ATTENDING</span>
-                        <span class="col-val">Dr. Ana Reyes</span>
+                        <span class="col-val" id="attendingDoctor">—</span>
                     </div>
                     <div class="admission-col">
                         <span class="col-label">STATUS</span>
-                        <span class="col-val status-val"><span class="orange-dot"></span> Admitted</span>
+                        <span class="col-val status-val" id="patientStatus">—</span>
                     </div>
                 </div>
 
@@ -75,12 +75,12 @@
                     <a class="menu-card alert-bg" href="allergies/allergies.html" data-detail="allergies">
                         <div class="menu-icon-box red-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
                         <span class="menu-title">Allergies</span>
-                        <div class="menu-right"><span class="badge-pill red-pill">3 found</span><i class="fa-solid fa-chevron-right"></i></div>
+                        <div class="menu-right"><span class="badge-pill red-pill" id="allergyCount">View records</span><i class="fa-solid fa-chevron-right"></i></div>
                     </a>
                     <a class="menu-card" href="medications/medications.html" data-detail="medications">
                         <div class="menu-icon-box purple-icon"><i class="fa-solid fa-pills"></i></div>
                         <span class="menu-title">Current Medications</span>
-                        <div class="menu-right"><span class="badge-pill purple-pill">4 active</span><i class="fa-solid fa-chevron-right"></i></div>
+                        <div class="menu-right"><span class="badge-pill purple-pill" id="medicationCount">View records</span><i class="fa-solid fa-chevron-right"></i></div>
                     </a>
                     <a class="menu-card" href="medical_history/medical_history.html" data-detail="medical_history">
                         <div class="menu-icon-box green-icon"><i class="fa-solid fa-file-medical"></i></div>
@@ -95,13 +95,13 @@
                     <a class="menu-card" href="laboratory_results/laboratory_results.html" data-detail="laboratory_results">
                         <div class="menu-icon-box cyan-icon"><i class="fa-solid fa-flask"></i></div>
                         <span class="menu-title">Laboratory Results</span>
-                        <div class="menu-right"><span class="badge-pill cyan-pill">Sep 8–9, 2026</span><i class="fa-solid fa-chevron-right"></i></div>
+                        <div class="menu-right"><span class="badge-pill cyan-pill" id="labDate">View records</span><i class="fa-solid fa-chevron-right"></i></div>
                     </a>
                 </div>
 
                 <div class="access-footer-note">
                     <i class="fa-solid fa-lock"></i>
-                    <span>Record accessed by <strong>Nurse Maria L.</strong> • Sep 9, 2026 at 9:41 PM</span>
+                    <span id="accessFooterText">Demo patient information. Secure access logging will be connected to the backend.</span>
                 </div>
 
             </div>
@@ -138,13 +138,6 @@
         </div>
     </div>
 
-<script>
-const patientParams = new URLSearchParams(location.search);
-const patientId = patientParams.get("patient_id") || "P-1024";
-const demoPatients = {"P-1024":"Juan Dela Cruz","P-1025":"Maria Santos","P-1028":"Pedro Reyes","P-1031":"Clara Lim","P-1012":"Antonio Gomez"};
-document.querySelector(".patient-bio-info h2").textContent = demoPatients[patientId] || "Patient Information";
-document.querySelector(".patient-id strong").textContent = patientId;
-document.querySelectorAll("[data-detail]").forEach(link => link.href += "?patient_id=" + encodeURIComponent(patientId));
-</script>
+<script src="patient_profile.js"></script>
 </body>
 </html>
