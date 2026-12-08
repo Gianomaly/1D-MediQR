@@ -161,11 +161,11 @@ if (str_ends_with($field, '_date') && $value) $value = date('M j, Y', strtotime(
 <p class="privacy-note"><i class="fa-solid fa-shield-halved"></i> Access to this record is logged.</p>
 </main>
 <nav class="bottom-nav" aria-label="Bottom Navigation">
-<a href="../dashboard/dashboard.php" class="nav-item"><i class="fa-solid fa-house"></i><span>Home</span></a>
-<a href="../patients/patients.php" class="nav-item active"><i class="fa-solid fa-users"></i><span>Patients</span></a>
-<a href="../qr_scanner/qr_scanner.html" class="nav-item scan"><i class="fa-solid fa-expand"></i><span>Scan</span></a>
-<a href="../alerts/alerts.html" class="nav-item"><i class="fa-solid fa-bell"></i><span>Alerts</span></a>
-<a href="../staff_profile/staff_profile.html" class="nav-item"><i class="fa-solid fa-user"></i><span>Profile</span></a>
+<a href="../dashboard/dashboard.php" class="nav-item"><i class="fa-solid fa-house nav-icon"></i><span class="nav-text">Home</span></a>
+<a href="../patients/patients.php" class="nav-item active"><i class="fa-solid fa-users nav-icon"></i><span class="nav-text">Patients</span></a>
+<a href="../qr_scanner/qr_scanner.html" class="nav-item scan-tab"><div class="scan-btn-wrapper"><i class="fa-solid fa-expand scan-icon"></i></div><span class="nav-text">Scan</span></a>
+<a href="../alerts/alerts.html" class="nav-item"><i class="fa-solid fa-bell nav-icon"></i><span class="nav-text">Alerts</span></a>
+<a href="../staff_profile/staff_profile.html" class="nav-item"><i class="fa-solid fa-user nav-icon"></i><span class="nav-text">Profile</span></a>
 </nav>
 </div>
 </div>
