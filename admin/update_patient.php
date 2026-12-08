@@ -248,7 +248,7 @@ try {
     $patientFullName = trim($firstName . ' ' . $lastName);
     $notificationTitle = 'Patient record updated: ' . $patientFullName;
     $preview = array_slice($changes, 0, 8);
-    $notificationMessage = 'Hospital ID: ' . $hospitalId . "\\nChanges: " . implode('; ', $preview);
+    $notificationMessage = 'Hospital ID: ' . $hospitalId . "\n\nChanges:\n• " . implode("\n• ", $preview);
     if (count($changes) > 8) $notificationMessage .= '; +' . (count($changes) - 8) . ' more change(s)';
     $notificationMessage = mb_substr($notificationMessage, 0, 1800);
     $urgency = ($status === 'Emergency' && ($oldPatient['patient_status'] ?? '') !== 'Emergency') ? 'Critical' : 'Medium';
