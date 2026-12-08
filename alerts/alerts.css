@@ -385,3 +385,60 @@ body {
 .severity-high { color: #c2410c; background: #ffedd5; border-color: #fed7aa; }
 .severity-medium { color: #1d4ed8; background: #dbeafe; border-color: #bfdbfe; }
 .severity-low { color: #047857; background: #d1fae5; border-color: #a7f3d0; }
+
+
+/* Refined notification layout */
+.screen { background: #f8fafc; }
+.header-section { padding: 8px 2px 14px; align-items: center; }
+.header-titles h1 { font-size: 26px; letter-spacing: -.5px; }
+.header-titles p { margin-top: 3px; }
+.mark-read-link { padding: 8px 10px; background: #eff6ff; border-radius: 9px; font-size: 11px; }
+.tabs-container { background: #e9eef5; margin-bottom: 14px; }
+.tab-btn { white-space: nowrap; }
+.alerts-list { gap: 10px; padding: 2px 2px 88px; }
+.alert-card {
+    background: #fff; border: 1px solid #e8edf3; border-left: 4px solid #94a3b8;
+    border-radius: 14px; padding: 13px 12px; gap: 11px;
+    box-shadow: 0 2px 7px rgba(15, 23, 42, .035);
+}
+.alert-card.unread { background: #fff; border-color: #dbeafe; border-left-color: #3b82f6; box-shadow: 0 3px 10px rgba(37, 99, 235, .07); }
+.alert-card:has(.severity-critical) { border-left-color: #dc2626; }
+.alert-card:has(.severity-high) { border-left-color: #ea580c; }
+.alert-card:has(.severity-medium) { border-left-color: #2563eb; }
+.alert-card:has(.severity-low) { border-left-color: #059669; }
+.alert-card.critical { background: #fffafa; border-color: #fecaca; border-left-color: #dc2626; }
+.alert-icon-box { width: 40px; height: 40px; border-radius: 12px; margin-top: 1px; }
+.alert-content { min-width: 0; }
+.alert-heading { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 6px 8px; margin-bottom: 7px; }
+.alert-title-row { flex: 1 1 145px; justify-content: flex-start; gap: 7px; margin: 0; }
+.alert-title-row h3 { flex: 0 1 auto; font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
+.alert-labels { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+.category-badge, .severity-badge {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 20px;
+    padding: 4px 7px; border-radius: 6px; font-size: 9px; line-height: 1;
+    font-weight: 800; letter-spacing: .35px; text-transform: uppercase; white-space: nowrap;
+}
+.category-badge { color: #475569; background: #f1f5f9; border: 1px solid #e2e8f0; }
+.category-patient { color: #1d4ed8; background: #eff6ff; border-color: #dbeafe; }
+.category-system { color: #6d28d9; background: #f5f3ff; border-color: #ede9fe; }
+.category-account { color: #0f766e; background: #f0fdfa; border-color: #ccfbf1; }
+.category-other { color: #475569; background: #f1f5f9; border-color: #e2e8f0; }
+.severity-badge { border: 1px solid transparent; }
+.severity-critical { color: #b91c1c; background: #fee2e2; border-color: #fecaca; }
+.severity-high { color: #c2410c; background: #ffedd5; border-color: #fed7aa; }
+.severity-medium { color: #1d4ed8; background: #dbeafe; border-color: #bfdbfe; }
+.severity-low { color: #047857; background: #d1fae5; border-color: #a7f3d0; }
+.unread-indicator { display: inline-flex; align-items: center; gap: 4px; color: #2563eb; font-size: 8px; font-weight: 800; letter-spacing: .45px; white-space: nowrap; }
+.unread-dot { width: 7px; height: 7px; background: #2563eb; border-radius: 50%; }
+.alert-desc { font-size: 12px; line-height: 1.55; color: #475569; margin-bottom: 8px; white-space: pre-line; overflow-wrap: anywhere; }
+.alert-patient { display: inline-flex; align-items: center; gap: 5px; padding: 5px 7px; margin: 0 0 7px; border-radius: 7px; background: #f1f5f9; color: #475569; font-size: 10px; font-weight: 600; }
+.alert-time { display: block; color: #94a3b8; font-size: 10px; margin-top: 1px; }
+.alert-patient-link { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; padding: 6px 9px; background: #eff6ff; border-radius: 7px; font-size: 10px; }
+.arrow-icon { display: none; }
+.empty-alerts { margin-top: 30px; background: #fff; border: 1px dashed #cbd5e1; border-radius: 16px; }
+@media (max-width: 430px) {
+    .header-section { padding-top: 5px; }
+    .alert-card { padding: 12px 10px; }
+    .alert-heading { display: block; }
+    .alert-labels { margin-top: 7px; }
+}
