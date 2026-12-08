@@ -41,7 +41,7 @@ if (empty($_SESSION['csrf_token'])) {
             <a href="#add" class="menu-item" data-view="add">
                 <i class="fa-solid fa-user-plus"></i><span>Add Patient</span>
             </a>
-            <a href="../alerts/alerts.php" class="menu-item admin-notifications-link">
+            <a href="notifications.php" class="menu-item admin-notifications-link">
                 <i class="fa-solid fa-bell"></i><span>Notifications</span>
                 <?php if ($adminUnreadCount > 0): ?><span class="admin-notification-badge"><?= $adminUnreadCount > 99 ? '99+' : $adminUnreadCount ?></span><?php endif; ?>
             </a>
