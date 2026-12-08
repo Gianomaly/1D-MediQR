@@ -28,9 +28,7 @@
                 <div class="corner bottom-left"></div>
                 <div class="corner bottom-right"></div>
 
-                <div class="qr-placeholder">
-                    <div class="qr-code-grid"></div>
-                </div>
+                <div id="qr-reader" class="qr-placeholder" aria-label="QR camera scanner"></div>
 
                 <div class="camera-badge">
                     <i class="fa-solid fa-camera"></i> Camera
@@ -39,12 +37,15 @@
 
             <section class="instructions-section">
                 <h2>Position the patient’s QR code inside the frame</h2>
-                <p>Make sure the QR code is clearly visible and readable.</p>
+                <p id="scanner-hint">Make sure the QR code is clearly visible and readable.</p>
 
                 <button class="scan-btn">
                     <i class="fa-solid fa-expand"></i> Tap to Scan
                 </button>
             </section>
+
+            <div id="scan-status" class="scan-status" role="status" aria-live="polite" hidden></div>
+            <section id="patient-result" class="patient-result" hidden></section>
 
             <div class="secure-banner">
                 <div class="secure-icon">
@@ -66,5 +67,7 @@
         </div>
     </div>
 
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script src="qr_scanner.js"></script>
 </body>
 </html>
