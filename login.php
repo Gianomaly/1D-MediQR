@@ -85,6 +85,14 @@ $_SESSION['staff_name'] = trim(($staff['first_name'] ?? '') . ' ' . ($staff['las
 $update = $pdo->prepare('UPDATE staff_accounts SET last_login = NOW() WHERE staff_id = ?');
 $update->execute([$staff['staff_id']]);
 
+// Record successful authentication without interrupting sign-in if audit logging fails.
+try {
+    $audit = $pdo->prepare('INSERT INTO activity_logs (staff_id, activity_type, description) VALUES (?, ?, ?)');
+    $audit->execute([(int)$staff['staff_id'], 'User Login', 'Signed in successfully.']);
+} catch (Throwable $error) {
+    error_log('MediQR login activity log error: ' . $error->getMessage());
+}
+
 if ($staff['role_name'] === 'Administrator') {
     header('Location: /admin/admin.php');
 } else {
