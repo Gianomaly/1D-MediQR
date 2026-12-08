@@ -310,3 +310,5 @@ body {
     margin-bottom: 26px;
   }
 }
+/* Mobile responsive layout */
+@media(max-width:600px){html,body{width:100%;min-width:0;min-height:100%}body{min-height:100vh;min-height:100dvh;padding:0;align-items:stretch}.auth-container{width:100%;max-width:none;min-height:100vh;min-height:100dvh;border:0;border-radius:0;box-shadow:none;padding:clamp(22px,6vh,34px) clamp(16px,5vw,24px) 24px}input,select,button{max-width:100%}}
