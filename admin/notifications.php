@@ -28,7 +28,8 @@ $icons=['System'=>'fa-gear','Patient'=>'fa-user-injured','Account'=>'fa-user-shi
 <a href="admin.php#patients" class="menu-item"><i class="fa-solid fa-users"></i><span>Patients</span></a>
 <a href="admin.php#add" class="menu-item"><i class="fa-solid fa-user-plus"></i><span>Add Patient</span></a>
 <a href="notifications.php" class="menu-item active"><i class="fa-solid fa-bell"></i><span>Notifications</span><?php if($unread):?><span class="admin-notification-badge"><?= $unread>99?'99+':$unread ?></span><?php endif;?></a>
-<a href="staff_management.php" class="menu-item"><i class="fa-solid fa-user-shield"></i><span>Staff Management</span></a></nav>
+<a href="staff_management.php" class="menu-item"><i class="fa-solid fa-user-shield"></i><span>Staff Management</span></a>
+<a href="activity_logs.php" class="menu-item"><i class="fa-solid fa-clock-rotate-left"></i><span>Activity Logs</span></a></nav>
 <div class="sidebar-footer"><div class="admin-user-profile"><div class="admin-avatar"><i class="fa-solid fa-user"></i></div><div class="admin-info"><strong><?=nh($_SESSION['staff_name']?:$_SESSION['username'])?></strong><span>Administrator</span></div></div><a href="../logout.php" class="logout-btn" title="Log out"><i class="fa-solid fa-right-from-bracket"></i></a></div></aside>
 <main class="main-content"><div class="workspace"><section class="notifications-page">
 <div class="notif-header"><div><h1>Notifications</h1><p>Review patient updates, staff account activity, and system security alerts.</p></div><div class="notif-summary"><div class="notif-stat"><span>Total notifications</span><strong><?=count($notifications)?></strong></div><div class="notif-stat"><span>Unread notifications</span><strong><?=$unread?></strong></div></div></div>
