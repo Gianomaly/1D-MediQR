@@ -56,7 +56,7 @@ function showView() {
 window.addEventListener('hashchange', showView);
 $('date_of_birth').max = new Date().toISOString().split('T')[0];
 
-const phonePattern = /^[0-9+()\\-\\s]{7,25}$/;
+const phonePattern = /^[0-9+()\-\s]{7,25}$/;
 const optionalPhone = (value) => value.trim() === '' || phonePattern.test(value.trim()) ? '' : 'Enter a valid phone number.';
 const rules = {
     hospital_id: (value) => {
