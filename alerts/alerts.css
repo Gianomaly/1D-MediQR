@@ -481,3 +481,39 @@ body {
     border: 1px solid #dbeafe;
 }
 .alert-time { margin-top: 5px; }
+
+
+/* Notification deletion controls */
+.alert-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 9px;
+}
+.alert-footer .alert-time { margin: 0; }
+.delete-alert-form { margin: 0; }
+.delete-alert-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid #fee2e2;
+    border-radius: 8px;
+    padding: 6px 9px;
+    background: #fff7f7;
+    color: #b91c1c;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s ease, border-color .2s ease, transform .2s ease;
+}
+.delete-alert-btn:hover {
+    background: #fee2e2;
+    border-color: #fecaca;
+}
+.delete-alert-btn:active { transform: scale(.97); }
+.delete-alert-btn:focus-visible {
+    outline: 2px solid #ef4444;
+    outline-offset: 2px;
+}
