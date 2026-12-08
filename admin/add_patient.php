@@ -49,6 +49,9 @@ foreach ([$contact, $emergencyNumber] as $phone) {
 }
 
 try {
+
+    $pdo->beginTransaction();
+
     $stmt = $pdo->prepare('INSERT INTO patients (hospital_id, first_name, middle_name, last_name, date_of_birth, sex, blood_type, contact_number, address, emergency_contact, emergency_number, ward, patient_status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
     $stmt->execute([
         $hospitalId, $firstName, $middleName !== '' ? $middleName : null, $lastName,
@@ -60,10 +63,64 @@ try {
     ]);
 
     $patientId = (int)$pdo->lastInsertId();
+
+    // Each non-empty line represents one clinical record.
+    $lines = static function ($value): array {
+        return array_values(array_filter(array_map('trim', preg_split('/\\r\\n|\\r|\\n/', (string)$value)), static fn($line) => $line !== ''));
+    };
+    $parts = static function (string $line): array {
+        return array_map('trim', explode('|', $line));
+    };
+    $validDate = static function (string $value): ?string {
+        if ($value === '') return null;
+        $date = DateTime::createFromFormat('Y-m-d', $value);
+        return ($date && $date->format('Y-m-d') === $value) ? $value : null;
+    };
+
+    foreach ($lines($input['clinical_allergies'] ?? '') as $line) {
+        [$name, $reaction, $severity] = array_pad($parts($line), 3, '');
+        if ($name === '') continue;
+        if (!in_array($severity, ['Mild','Moderate','Severe','Unknown'], true)) $severity = 'Unknown';
+        $q = $pdo->prepare('INSERT INTO patient_allergies (patient_id, allergy_name, reaction, severity) VALUES (?, ?, ?, ?)');
+        $q->execute([$patientId, mb_substr($name, 0, 150), $reaction ?: null, $severity]);
+    }
+
+    foreach ($lines($input['clinical_medications'] ?? '') as $line) {
+        [$name, $dosage, $frequency] = array_pad($parts($line), 3, '');
+        if ($name === '') continue;
+        $q = $pdo->prepare('INSERT INTO patient_medications (patient_id, medication_name, dosage, frequency, medication_status) VALUES (?, ?, ?, ?, "Active")');
+        $q->execute([$patientId, mb_substr($name, 0, 150), $dosage ?: null, $frequency ?: null]);
+    }
+
+    foreach ($lines($input['clinical_history'] ?? '') as $line) {
+        [$condition, $description, $dateText] = array_pad($parts($line), 3, '');
+        if ($condition === '') continue;
+        $q = $pdo->prepare('INSERT INTO medical_history (patient_id, condition_name, description, diagnosis_date, recorded_by) VALUES (?, ?, ?, ?, ?)');
+        $q->execute([$patientId, mb_substr($condition, 0, 200), $description ?: null, $validDate($dateText), (int)$_SESSION['staff_id']]);
+    }
+
+    foreach ($lines($input['clinical_diagnoses'] ?? '') as $line) {
+        [$diagnosis, $notes, $dateText] = array_pad($parts($line), 3, '');
+        if ($diagnosis === '') continue;
+        $date = $validDate($dateText);
+        $q = $pdo->prepare('INSERT INTO patient_diagnoses (patient_id, diagnosis, prognosis, diagnosed_by, diagnosis_date, status) VALUES (?, ?, ?, ?, ?, "Active")');
+        $q->execute([$patientId, mb_substr($diagnosis, 0, 255), $notes ?: null, (int)$_SESSION['staff_id'], $date ? $date . ' 00:00:00' : date('Y-m-d H:i:s')]);
+    }
+
+    foreach ($lines($input['clinical_labs'] ?? '') as $line) {
+        [$test, $result, $range, $remarks, $dateText] = array_pad($parts($line), 5, '');
+        if ($test === '') continue;
+        $date = $validDate($dateText);
+        $q = $pdo->prepare('INSERT INTO laboratory_results (patient_id, test_name, result, reference_range, remarks, performed_by, test_date) VALUES (?, ?, ?, ?, ?, ?, ?)');
+        $q->execute([$patientId, mb_substr($test, 0, 150), $result ?: null, $range ?: null, $remarks ?: null, (int)$_SESSION['staff_id'], $date ? $date . ' 00:00:00' : null]);
+    }
+
     $log = $pdo->prepare('INSERT INTO activity_logs (staff_id, activity_type, description) VALUES (?, ?, ?)');
     $log->execute([(int)$_SESSION['staff_id'], 'Patient Created', 'Created patient record ID ' . $patientId]);
-    respond(201, ['success' => true, 'message' => 'Patient saved.', 'patient_id' => $patientId]);
+    $pdo->commit();
+    respond(201, ['success' => true, 'message' => 'Patient and clinical information saved.', 'patient_id' => $patientId]);
 } catch (PDOException $e) {
+    if ($pdo->inTransaction()) $pdo->rollBack();
     if ($e->getCode() === '23000') respond(409, ['success' => false, 'message' => 'That Hospital ID is already registered.']);
     error_log('MediQR patient insert failed: ' . $e->getMessage());
     respond(500, ['success' => false, 'message' => 'Unable to save the patient. Please try again.']);
