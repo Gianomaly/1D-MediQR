@@ -7,6 +7,9 @@ if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 
+$notificationCountQuery = $pdo->prepare('SELECT COUNT(*) FROM notifications WHERE staff_id = ? AND is_read = 0');
+$notificationCountQuery->execute([(int) $_SESSION['staff_id']]);
+$adminUnreadCount = (int) $notificationCountQuery->fetchColumn();
 $roles = $pdo->query('SELECT role_id, role_name FROM staff_roles ORDER BY role_name')->fetchAll();
 $staffQuery = $pdo->query("
     SELECT a.staff_id, a.employee_id, a.username, a.email, a.account_status,
@@ -68,6 +71,7 @@ function staffName(array $row): string {
 .staff-note { padding:12px 16px; background:#f8fafc; border-top:1px solid #eef0f3; color:#64748b; font-size:11.5px; line-height:1.5; }
 .staff-alert { padding:12px 15px; border-radius:10px; font-size:13px; background:#eff6ff; color:#1d4ed8; }
 .staff-alert.error { background:#fee2e2; color:#991b1b; }
+.admin-notifications-link{position:relative}.admin-notification-badge{margin-left:auto;min-width:21px;height:21px;padding:0 6px;border-radius:20px;background:#dc2626;color:#fff;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
 @media(max-width:700px) { .staff-summary{grid-template-columns:1fr;} .staff-page .intro{flex-direction:column;} .workspace{padding:18px;} }
 </style>
 </head>
@@ -81,6 +85,7 @@ function staffName(array $row): string {
     <nav class="sidebar-menu">
         <a href="admin.php#patients" class="menu-item"><i class="fa-solid fa-users"></i><span>Patients</span></a>
         <a href="admin.php#add" class="menu-item"><i class="fa-solid fa-user-plus"></i><span>Add Patient</span></a>
+        <a href="../alerts/alerts.php" class="menu-item admin-notifications-link"><i class="fa-solid fa-bell"></i><span>Notifications</span><?php if ($adminUnreadCount > 0): ?><span class="admin-notification-badge"><?= $adminUnreadCount > 99 ? '99+' : $adminUnreadCount ?></span><?php endif; ?></a>
         <a href="staff_management.php" class="menu-item active"><i class="fa-solid fa-user-shield"></i><span>Staff Management</span></a>
     </nav>
     <div class="sidebar-footer">
