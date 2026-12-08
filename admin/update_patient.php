@@ -82,17 +82,25 @@ foreach ($lineList($x['clinical_labs'] ?? '') as $line) {
 }
 
 $check=$pdo->prepare('SELECT patient_id FROM patients WHERE patient_id=?');$check->execute([$id]);if(!$check->fetch())reply(404,['success'=>false,'message'=>'Patient not found.']);
-$notify=$pdo->prepare("
-    INSERT INTO notifications (staff_id, patient_id, title, message, category, severity)
-    SELECT staff_id, ?, ?, ?,
-           'Patient', 'Medium'
-    FROM staff_accounts
-    WHERE account_status = 'Active'
-");
 $patientFullName = trim($fn . ' ' . $ln);
 $notificationTitle = 'Patient record updated: ' . $patientFullName;
 $notificationMessage = 'Hospital ID: ' . $hid . '. The patient profile and/or clinical information has been updated. Open the patient record to review the latest information.';
-$notify->execute([$id, $notificationTitle, $notificationMessage]);
+
+// Routine patient updates go to active clinical staff, not administrators.
+$notify=$pdo->prepare("
+    INSERT INTO notifications (staff_id, patient_id, title, message, category, severity)
+    SELECT sa.staff_id, ?, ?, ?, 'Patient', 'Medium'
+    FROM staff_accounts sa
+    INNER JOIN staff_roles sr ON sr.role_id = sa.role_id
+    WHERE sa.account_status = 'Active'
+      AND sr.role_name IN (
+          'Doctor', 'Nurse', 'Medical Technologist', 'Midwife', 'Dentist',
+          'Radiologic Technologist', 'Pharmacist', 'Physical Therapist',
+          'Respiratory Therapist', 'Nursing Assistant', 'Medical Records Officer'
+      )
+      AND sa.staff_id <> ?
+");
+$notify->execute([$id, $notificationTitle, $notificationMessage, (int)$_SESSION['staff_id']]);
 $pdo->commit();
 $log=$pdo->prepare('INSERT INTO activity_logs (staff_id,activity_type,description) VALUES (?,?,?)');$log->execute([(int)$_SESSION['staff_id'],'Patient Updated','Updated patient record ID '.$id]);
 reply(200,['success'=>true,'message'=>'Patient updated.']);
