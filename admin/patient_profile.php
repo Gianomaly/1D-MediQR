@@ -3,6 +3,10 @@ require_once __DIR__ . '/../db.php';
 require_once __DIR__ . '/../auth.php';
 require_role('Administrator');
 
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+
 function h($value): string {
     return htmlspecialchars((string)($value ?? ''), ENT_QUOTES, 'UTF-8');
 }
@@ -132,7 +136,7 @@ $updated = $patient['updated_at'] ? date('F j, Y g:i A', strtotime($patient['upd
             <?php endif; ?>
             <a class="profile-btn secondary" href="archive_patient.php?patient_id=<?= (int)$patient['patient_id'] ?>">Archive Patient</a>
             <a class="profile-btn secondary" href="admin.php#patients"><i class="fa-solid fa-arrow-left"></i> Back to patients</a>
-            <button class="profile-btn primary" type="button" onclick="window.print()"><i class="fa-solid fa-print"></i> Print</button>
+            <button class="profile-btn primary" id="printPatientProfile" type="button"><i class="fa-solid fa-print"></i> Print</button>
         </div>
     </div>
 
@@ -246,5 +250,30 @@ $updated = $patient['updated_at'] ? date('F j, Y g:i A', strtotime($patient['upd
         </section>
     </div>
 </div>
+<script>
+document.getElementById('printPatientProfile')?.addEventListener('click', async function () {
+    const button = this;
+    button.disabled = true;
+    try {
+        const response = await fetch('log_patient_print.php', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+            body: new URLSearchParams({
+                patient_id: <?= (int)$patient['patient_id'] ?>,
+                csrf_token: <?= json_encode($_SESSION['csrf_token']) ?>
+            })
+        });
+        if (!response.ok) {
+            console.error('Patient print audit could not be recorded.');
+        }
+    } catch (error) {
+        console.error('Patient print audit request failed.', error);
+    } finally {
+        button.disabled = false;
+        window.print();
+    }
+});
+</script>
 </body>
 </html>
