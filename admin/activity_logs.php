@@ -197,7 +197,7 @@ $endRecord = min($currentPage * $perPage, $totalLogs);
     <?php if($pageError!==''):?><div class="audit-notice"><?=audit_h($pageError)?></div><?php endif;?>
     <form method="GET" class="audit-filters">
         <div class="audit-field"><label for="activityFilter">Activity type</label><select name="activity" id="activityFilter"><option value="">All activities</option>
-            <?php foreach (['User Login','User Logout','Failed Login','Patient Created','Patient Updated','Patient Archived','Patient Record Access','QR Scan Denied','Staff Registration','Staff Account Approved','Staff Registration Rejected','Staff Role Changed','Staff Account Status Changed','Notification Deleted','Notifications Marked Read','Activity Logs Exported'] as $type): ?>
+            <?php foreach (['User Login','User Logout','Failed Login','Patient Created','Patient Updated','Patient Archived','Patient Record Access','QR Scan Denied','Staff Registration','Staff Account Approved','Staff Registration Rejected','Staff Role Changed','Staff Account Status Changed','Notification Deleted','Notifications Marked Read','Activity Logs Exported','Patient QR Code Viewed'] as $type): ?>
                 <option value="<?=audit_h($type)?>" <?=$activityFilter===$type?'selected':''?>><?=audit_h($type)?></option>
             <?php endforeach; ?>
         </select></div>
