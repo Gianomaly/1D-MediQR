@@ -39,14 +39,47 @@ try {
     $patient = $check->fetch(PDO::FETCH_ASSOC);
     if (!$patient) { http_response_code(404); exit('Patient record not found.'); }
     if ($patient['patient_status'] !== 'Archived') {
+        $pdo->beginTransaction();
+
+        $details = $pdo->prepare('SELECT hospital_id, first_name, middle_name, last_name FROM patients WHERE patient_id = ? LIMIT 1');
+        $details->execute([$id]);
+        $patientDetails = $details->fetch(PDO::FETCH_ASSOC);
+
         $stmt = $pdo->prepare("UPDATE patients SET patient_status = 'Archived', updated_at = CURRENT_TIMESTAMP WHERE patient_id = ?");
         $stmt->execute([$id]);
+
+        $fullName = trim(
+            (string)$patientDetails['first_name'] . ' ' .
+            ((string)($patientDetails['middle_name'] ?? '') !== '' ? $patientDetails['middle_name'] . ' ' : '') .
+            (string)$patientDetails['last_name']
+        );
+        $notificationTitle = 'Patient record archived: ' . $fullName;
+        $notificationMessage = 'Hospital ID: ' . $patientDetails['hospital_id'] . "\n\nStatus: " . $patient['patient_status'] . ' → Archived';
+
+        $notify = $pdo->prepare("
+            INSERT INTO notifications (staff_id, patient_id, title, message, category, severity)
+            SELECT sa.staff_id, ?, ?, ?, 'Patient', 'Medium'
+            FROM staff_accounts sa
+            INNER JOIN staff_roles sr ON sr.role_id = sa.role_id
+            WHERE sa.account_status = 'Active'
+              AND sr.role_name IN (
+                  'Doctor', 'Nurse', 'Medical Technologist', 'Midwife', 'Dentist',
+                  'Radiologic Technologist', 'Pharmacist', 'Physical Therapist',
+                  'Respiratory Therapist', 'Nursing Assistant', 'Medical Records Officer'
+              )
+              AND sa.staff_id <> ?
+        ");
+        $notify->execute([$id, $notificationTitle, $notificationMessage, (int)$_SESSION['staff_id']]);
+
         $log = $pdo->prepare('INSERT INTO activity_logs (staff_id, activity_type, description) VALUES (?, ?, ?)');
         $log->execute([(int)$_SESSION['staff_id'], 'Patient Archived', 'Archived patient record ID ' . $id]);
+
+        $pdo->commit();
     }
     header('Location: admin.php#patients');
     exit;
-} catch (PDOException $e) {
+} catch (Throwable $e) {
+    if ($pdo->inTransaction()) $pdo->rollBack();
     error_log('MediQR patient archive failed: ' . $e->getMessage());
     http_response_code(500);
     exit('Unable to archive this patient. Please try again.');
