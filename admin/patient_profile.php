@@ -28,6 +28,33 @@ if (!$patient) {
     exit('Patient record not found.');
 }
 
+try {
+    $clinical = [];
+    $clinicalQueries = [
+        'allergies' => 'SELECT * FROM patient_allergies WHERE patient_id = ? ORDER BY 1 DESC',
+        'medications' => 'SELECT * FROM patient_medications WHERE patient_id = ? ORDER BY 1 DESC',
+        'history' => 'SELECT * FROM medical_history WHERE patient_id = ? ORDER BY 1 DESC',
+        'diagnoses' => 'SELECT * FROM patient_diagnoses WHERE patient_id = ? ORDER BY 1 DESC',
+        'labs' => 'SELECT * FROM laboratory_results WHERE patient_id = ? ORDER BY 1 DESC'
+    ];
+    foreach ($clinicalQueries as $key => $sql) {
+        $clinicalStmt = $pdo->prepare($sql);
+        $clinicalStmt->execute([$patientId]);
+        $clinical[$key] = $clinicalStmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+} catch (PDOException $e) {
+    error_log('MediQR clinical profile query failed: ' . $e->getMessage());
+    http_response_code(500);
+    exit('Unable to load the clinical information for this patient.');
+}
+
+function clinicalDate($value): string {
+    if (!$value || $value === '0000-00-00') return 'Not provided';
+    $timestamp = strtotime((string)$value);
+    return $timestamp ? date('F j, Y', $timestamp) : h($value);
+}
+
+
 $fullName = trim(implode(' ', array_filter([
     $patient['first_name'],
     $patient['middle_name'],
@@ -65,6 +92,13 @@ $updated = $patient['updated_at'] ? date('F j, Y g:i A', strtotime($patient['upd
         .profile-meta{margin-top:18px;color:#8794a6;font-size:12px;line-height:1.8}
         .profile-btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;border-radius:8px;padding:10px 14px;font-weight:600;font-size:13px}
         .profile-btn.primary{background:#1769aa;color:#fff}.profile-btn.secondary{background:#edf2f7;color:#34495e}
+        .clinical-card{grid-column:1/-1}
+        .clinical-list{display:grid;gap:12px}
+        .clinical-item{padding:14px;border:1px solid #e8edf3;border-radius:10px;background:#fbfdff}
+        .clinical-item h4{margin:0 0 8px;color:#243b53;font-size:14px}
+        .clinical-item p{margin:4px 0;color:#526579;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+        .clinical-empty{color:#8794a6;font-size:13px;margin:0}
+        .clinical-count{display:inline-block;margin-left:6px;padding:3px 8px;border-radius:20px;background:#edf4fb;color:#2463a6;font-size:11px}
         @media(max-width:700px){.profile-workspace{padding:22px 14px}.profile-grid,.profile-fields{grid-template-columns:1fr}.profile-hero{align-items:flex-start}}
     </style>
 </head>
@@ -133,6 +167,66 @@ $updated = $patient['updated_at'] ? date('F j, Y g:i A', strtotime($patient['upd
                 <div class="profile-field"><label>Patient Status</label><p><?= h($patient['patient_status']) ?></p></div>
             </div>
             <div class="profile-meta">Record created: <?= h($created) ?><br>Last updated: <?= h($updated) ?></div>
+
+        <section class="profile-card clinical-card">
+            <h3><i class="fa-solid fa-triangle-exclamation"></i> Allergies <span class="clinical-count"><?= count($clinical['allergies']) ?></span></h3>
+            <div class="clinical-list">
+                <?php if (!$clinical['allergies']): ?><p class="clinical-empty">No allergies recorded.</p><?php endif; ?>
+                <?php foreach ($clinical['allergies'] as $row): ?>
+                    <article class="clinical-item"><h4><?= h($row['allergy_name'] ?? 'Allergy') ?></h4>
+                        <p><strong>Reaction:</strong> <?= h($row['reaction'] ?? 'Not provided') ?></p>
+                        <p><strong>Severity:</strong> <?= h($row['severity'] ?? 'Unknown') ?></p></article>
+                <?php endforeach; ?>
+            </div>
+        </section>
+        <section class="profile-card clinical-card">
+            <h3><i class="fa-solid fa-pills"></i> Current Medications <span class="clinical-count"><?= count($clinical['medications']) ?></span></h3>
+            <div class="clinical-list">
+                <?php if (!$clinical['medications']): ?><p class="clinical-empty">No medications recorded.</p><?php endif; ?>
+                <?php foreach ($clinical['medications'] as $row): ?>
+                    <article class="clinical-item"><h4><?= h($row['medication_name'] ?? 'Medication') ?></h4>
+                        <p><strong>Dosage:</strong> <?= h($row['dosage'] ?? 'Not provided') ?></p>
+                        <p><strong>Frequency:</strong> <?= h($row['frequency'] ?? 'Not provided') ?></p>
+                        <p><strong>Status:</strong> <?= h($row['medication_status'] ?? 'Not specified') ?></p></article>
+                <?php endforeach; ?>
+            </div>
+        </section>
+        <section class="profile-card clinical-card">
+            <h3><i class="fa-solid fa-clock-rotate-left"></i> Medical History <span class="clinical-count"><?= count($clinical['history']) ?></span></h3>
+            <div class="clinical-list">
+                <?php if (!$clinical['history']): ?><p class="clinical-empty">No medical history recorded.</p><?php endif; ?>
+                <?php foreach ($clinical['history'] as $row): ?>
+                    <article class="clinical-item"><h4><?= h($row['condition_name'] ?? 'Medical condition') ?></h4>
+                        <p><?= h($row['description'] ?? 'No description provided.') ?></p>
+                        <p><strong>Date:</strong> <?= h(clinicalDate($row['diagnosis_date'] ?? null)) ?></p></article>
+                <?php endforeach; ?>
+            </div>
+        </section>
+        <section class="profile-card clinical-card">
+            <h3><i class="fa-solid fa-stethoscope"></i> Diagnoses <span class="clinical-count"><?= count($clinical['diagnoses']) ?></span></h3>
+            <div class="clinical-list">
+                <?php if (!$clinical['diagnoses']): ?><p class="clinical-empty">No diagnoses recorded.</p><?php endif; ?>
+                <?php foreach ($clinical['diagnoses'] as $row): ?>
+                    <article class="clinical-item"><h4><?= h($row['diagnosis'] ?? 'Diagnosis') ?></h4>
+                        <p><strong>Notes:</strong> <?= h($row['prognosis'] ?? 'Not provided') ?></p>
+                        <p><strong>Date:</strong> <?= h(clinicalDate($row['diagnosis_date'] ?? null)) ?></p>
+                        <p><strong>Status:</strong> <?= h($row['status'] ?? 'Not specified') ?></p></article>
+                <?php endforeach; ?>
+            </div>
+        </section>
+        <section class="profile-card clinical-card">
+            <h3><i class="fa-solid fa-flask"></i> Laboratory Results <span class="clinical-count"><?= count($clinical['labs']) ?></span></h3>
+            <div class="clinical-list">
+                <?php if (!$clinical['labs']): ?><p class="clinical-empty">No laboratory results recorded.</p><?php endif; ?>
+                <?php foreach ($clinical['labs'] as $row): ?>
+                    <article class="clinical-item"><h4><?= h($row['test_name'] ?? 'Laboratory test') ?></h4>
+                        <p><strong>Result:</strong> <?= h($row['result'] ?? 'Not provided') ?></p>
+                        <p><strong>Reference range:</strong> <?= h($row['reference_range'] ?? 'Not provided') ?></p>
+                        <p><strong>Remarks:</strong> <?= h($row['remarks'] ?? 'Not provided') ?></p>
+                        <p><strong>Date:</strong> <?= h(clinicalDate($row['test_date'] ?? null)) ?></p></article>
+                <?php endforeach; ?>
+            </div>
+        </section>
         </section>
     </div>
 </div>
