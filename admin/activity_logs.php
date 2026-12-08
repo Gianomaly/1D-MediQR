@@ -123,6 +123,8 @@ $endRecord = min($currentPage * $perPage, $totalLogs);
 .audit-search{width:min(360px,100%);border:1px solid #dbe2ea;border-radius:8px;padding:10px 12px;font-size:13px;outline:none}
 .audit-search:focus{border-color:#93c5fd;box-shadow:0 0 0 3px #dbeafe}
 .audit-meta{font-size:11px;color:#6b7280}
+.audit-export-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:8px;background:#15803d;color:#fff;text-decoration:none;font-size:12px;font-weight:800;white-space:nowrap}
+.audit-export-btn:hover{background:#166534}
 .audit-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:13px 16px}
 .audit-page-links{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .audit-page-links a,.audit-page-links span{min-width:34px;height:34px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;font-size:12px;font-weight:700;text-decoration:none}
@@ -211,7 +213,7 @@ $endRecord = min($currentPage * $perPage, $totalLogs);
     </form>
     <div class="audit-toolbar">
         <input type="search" id="auditSearch" class="audit-search" placeholder="Search displayed records..." aria-label="Search activity logs">
-        <span class="audit-meta">Showing <?=number_format($startRecord)?>–<?=number_format($endRecord)?> of <?=number_format($totalLogs)?> matching records</span>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span class="audit-meta">Showing <?=number_format($startRecord)?>–<?=number_format($endRecord)?> of <?=number_format($totalLogs)?> matching records</span><a class="audit-export-btn" href="export_activity_logs.php<?= $paginationParams ? '?' . audit_h(http_build_query($paginationParams)) : '' ?>"><i class="fa-solid fa-file-csv"></i> Export CSV</a></div>
     </div>
     <div class="audit-table-wrap">
     <?php if(!$logs):?>
