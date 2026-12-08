@@ -1,6 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
     const searchInput = document.getElementById('patientSearch');
-    const filterButtons = Array.from(document.querySelectorAll('.filter-chips .chip'));
+    const statusFilter = document.getElementById('statusFilter');
     const patientCards = Array.from(document.querySelectorAll('.patients-list .patient-card'));
     const noResults = document.getElementById('noSearchResults');
     let activeStatus = 'All';
@@ -22,12 +22,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    filterButtons.forEach(button => {
-        button.addEventListener('click', () => {
-            activeStatus = button.dataset.status || 'All';
-            filterButtons.forEach(item => item.classList.toggle('active', item === button));
-            applyFilters();
-        });
+    statusFilter?.addEventListener('change', () => {
+        activeStatus = statusFilter.value || 'All';
+        applyFilters();
     });
 
     searchInput?.addEventListener('input', applyFilters);
