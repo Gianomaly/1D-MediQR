@@ -88,7 +88,7 @@ form.addEventListener('submit', async (event) => {
     if (firstInvalid) { form.elements[firstInvalid.name].focus(); return; }
     const button = form.querySelector('button[type="submit"]'); button.disabled = true; button.textContent = 'Saving...';
     try {
-        const payload = Object.fromEntries(new FormData(form).entries());
+        const payload = Object.assign(Object.fromEntries(new FormData(form).entries()), window.collectClinicalData());
         const response = await fetch('add_patient.php', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken }, body: JSON.stringify(payload) });
         const data = await response.json();
         if (!response.ok || !data.success) throw new Error(data.message || 'Unable to save patient.');
