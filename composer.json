@@ -1,4 +1,7 @@
 {
+    "name": "mediqr/webauthn",
+    "description": "WebAuthn and passkey authentication for the MediQR hospital management system.",
+    "license": "proprietary",
     "require": {
         "web-auth/webauthn-lib": "^5.3.18"
     },
