@@ -24,7 +24,7 @@ if ($identifier === '' || mb_strlen($identifier) > 100) {
 
 try {
     $staffQuery = $pdo->prepare(
-        "SELECT sa.staff_id, sa.username, sa.employee_id, sa.account_status
+        "SELECT sa.staff_id, sa.username, sa.employee_id, sa.account_status, sa.biometric_enabled
          FROM staff_accounts sa
          WHERE (sa.username = :username OR sa.employee_id = :employee_id)
            AND sa.account_status = 'Active'
@@ -36,8 +36,8 @@ try {
     ]);
     $staff = $staffQuery->fetch();
 
-    if (!$staff) {
-        mediqr_webauthn_json(['success' => false, 'message' => 'No active passkey-enabled account was found for that username or staff ID.'], 404);
+    if (!$staff || (int) $staff['biometric_enabled'] !== 1) {
+        mediqr_webauthn_json(['success' => false, 'message' => 'Passkey sign-in is unavailable for this account. Use your password or contact an administrator.'], 404);
     }
 
     $credentialQuery = $pdo->prepare(
