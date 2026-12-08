@@ -274,12 +274,17 @@ try {
         }
     }
 
-    $preview = array_slice($changes, 0, 8);
+    // Avoid repeating the patient status transition in both the status line and change preview.
+    $previewChanges = $statusChanged
+        ? array_values(array_filter($changes, static fn($change) => stripos($change, 'Patient status:') !== 0))
+        : $changes;
+
+    $preview = array_slice($previewChanges, 0, 8);
     $messageLines = ['Hospital ID: ' . $hospitalId];
     if ($statusChanged) $messageLines[] = $statusLine;
-    if ($preview) $messageLines[] = 'Changes: ' . implode("\n• ", $preview);
+    if ($preview) $messageLines[] = 'Other changes:\n• ' . implode("\n• ", $preview);
     $notificationMessage = mb_substr(implode("\n\n", $messageLines), 0, 1800);
-    if (count($changes) > 8) $notificationMessage .= "\n+" . (count($changes) - 8) . ' more change(s)';
+    if (count($previewChanges) > 8) $notificationMessage .= "\n+" . (count($previewChanges) - 8) . ' more change(s)';
 
     if ($changes) {
         $notify = $pdo->prepare("
