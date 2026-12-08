@@ -8,6 +8,33 @@ $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 if (!$id || $id < 1) { http_response_code(400); exit('Invalid patient ID.'); }
 $stmt=$pdo->prepare('SELECT * FROM patients WHERE patient_id=? LIMIT 1'); $stmt->execute([$id]); $p=$stmt->fetch(PDO::FETCH_ASSOC);
 if (!$p) { http_response_code(404); exit('Patient not found.'); }
+
+$clinical = [];
+$clinicalTables = [
+    'allergies' => 'SELECT allergy_name, reaction, severity FROM patient_allergies WHERE patient_id=? ORDER BY 1',
+    'medications' => 'SELECT medication_name, dosage, frequency FROM patient_medications WHERE patient_id=? ORDER BY 1',
+    'history' => 'SELECT condition_name, description, diagnosis_date FROM medical_history WHERE patient_id=? ORDER BY 1',
+    'diagnoses' => 'SELECT diagnosis, prognosis, diagnosis_date FROM patient_diagnoses WHERE patient_id=? ORDER BY 1',
+    'labs' => 'SELECT test_name, result, reference_range, remarks, test_date FROM laboratory_results WHERE patient_id=? ORDER BY 1'
+];
+foreach ($clinicalTables as $key => $sql) {
+    $q = $pdo->prepare($sql);
+    $q->execute([$id]);
+    $clinical[$key] = $q->fetchAll(PDO::FETCH_ASSOC);
+}
+$toLines = static function(array $rows, array $fields): string {
+    $lines = [];
+    foreach ($rows as $row) {
+        $values = [];
+        foreach ($fields as $field) {
+            $value = $row[$field] ?? '';
+            if (in_array($field, ['diagnosis_date','test_date'], true) && $value) $value = substr((string)$value, 0, 10);
+            $values[] = str_replace(["\\r","\\n","|"], [' ',' ','/'], (string)$value);
+        }
+        $lines[] = implode(' | ', $values);
+    }
+    return implode("\\n", $lines);
+};
 ?>
 <!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="csrf-token" content="<?= eh($_SESSION['csrf_token']) ?>"><title>Edit Patient | MediQR</title><link rel="stylesheet" href="admin.css">
@@ -16,6 +43,8 @@ body.patient-profile-page{height:auto;min-height:100vh;overflow-x:hidden;overflo
 .edit-wrap{max-width:1000px;margin:auto;padding:30px 22px}.edit-card{background:#fff;padding:26px;border:1px solid #e8edf3;border-radius:14px}
 .edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0 25px}
 .edit-field label{display:block;font-size:13px;margin-bottom:6px;color:#526579}.edit-field input,.edit-field select{box-sizing:border-box;width:100%;padding:11px;border:1px solid #d8e0e9;border-radius:8px;font:inherit}
+.edit-field textarea{box-sizing:border-box;width:100%;min-height:100px;padding:11px;border:1px solid #d8e0e9;border-radius:8px;font:inherit;resize:vertical}
+.clinical-help{font-size:12px;color:#718096;margin:-8px 0 14px;line-height:1.5}
 .edit-actions{display:flex;justify-content:flex-end;gap:10px}.edit-btn{display:inline-block;padding:11px 16px;border:0;border-radius:8px;text-decoration:none;font-weight:600;cursor:pointer}.primary{background:#1769aa;color:#fff}.secondary{background:#edf2f7;color:#34495e}
 #msg{display:none;padding:12px;border-radius:8px;margin-bottom:15px}#msg.error{display:block;background:#fff0f0;color:#a52828}
 @media(max-width:650px){.edit-grid{grid-template-columns:1fr}.edit-wrap{padding:18px 12px}.edit-card{padding:17px}}
@@ -39,6 +68,14 @@ body.patient-profile-page{height:auto;min-height:100vh;overflow-x:hidden;overflo
 <h3>Admission</h3><div class="edit-grid">
 <div class="edit-field"><label>Ward</label><input name="ward" maxlength="100" value="<?= eh($p['ward']) ?>"></div>
 <div class="edit-field"><label>Status</label><select name="patient_status"><?php foreach(['Outpatient','Admitted','Emergency','Discharged','Archived'] as $v): ?><option value="<?= eh($v) ?>" <?= $p['patient_status']===$v?'selected':'' ?>><?= eh($v) ?></option><?php endforeach; ?></select></div></div>
+
+<h3>Clinical Information</h3>
+<p class="clinical-help">One record per line. Separate fields with |. Leave a section blank to remove all its existing records. Dates must use YYYY-MM-DD.</p>
+<div class="edit-field"><label>Allergies (Allergen | Reaction | Severity)</label><textarea name="clinical_allergies" placeholder="Penicillin | Skin rash | Moderate"><?= eh($toLines($clinical['allergies'], ['allergy_name','reaction','severity'])) ?></textarea></div>
+<div class="edit-field"><label>Current Medications (Name | Dosage | Frequency)</label><textarea name="clinical_medications" placeholder="Paracetamol | 500 mg | Every 6 hours"><?= eh($toLines($clinical['medications'], ['medication_name','dosage','frequency'])) ?></textarea></div>
+<div class="edit-field"><label>Medical History (Condition | Description | Date)</label><textarea name="clinical_history" placeholder="Asthma | Diagnosed during childhood | 2015-06-10"><?= eh($toLines($clinical['history'], ['condition_name','description','diagnosis_date'])) ?></textarea></div>
+<div class="edit-field"><label>Diagnoses (Diagnosis | Notes | Date)</label><textarea name="clinical_diagnoses" placeholder="Acute bronchitis | For monitoring | 2026-12-08"><?= eh($toLines($clinical['diagnoses'], ['diagnosis','prognosis','diagnosis_date'])) ?></textarea></div>
+<div class="edit-field"><label>Laboratory Results (Test | Result | Reference range | Remarks | Date)</label><textarea name="clinical_labs" placeholder="Hemoglobin | 14 g/dL | 12-16 g/dL | Within range | 2026-12-08"><?= eh($toLines($clinical['labs'], ['test_name','result','reference_range','remarks','test_date'])) ?></textarea></div>
 <div class="edit-actions"><a class="edit-btn secondary" href="patient_profile.php?id=<?= (int)$id ?>">Cancel</a><button class="edit-btn primary" type="submit">Save Changes</button></div></form></main>
 <script>
 const f=document.getElementById('editForm'),m=document.getElementById('msg');
