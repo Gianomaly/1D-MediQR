@@ -112,12 +112,18 @@ function status_class(string $status): string {
                 <input id="patientSearch" type="search" placeholder="Search by name, ID, or ward..." class="search-input" autocomplete="off">
             </div>
 
-            <div class="filter-chips" aria-label="Filter patients by status">
-                <button type="button" class="chip active" data-status="All">All (<?= $counts['All'] ?>)</button>
-                <button type="button" class="chip" data-status="Admitted">Admitted (<?= $counts['Admitted'] ?>)</button>
-                <button type="button" class="chip" data-status="Emergency">Emergency (<?= $counts['Emergency'] ?>)</button>
-                <button type="button" class="chip" data-status="Outpatient">Outpatient (<?= $counts['Outpatient'] ?>)</button>
-                <button type="button" class="chip" data-status="Discharged">Discharged (<?= $counts['Discharged'] ?>)</button>
+            <div class="filter-container">
+                <label for="statusFilter" class="filter-label">
+                    <i class="fa-solid fa-filter"></i>
+                    Filter by status
+                </label>
+                <select id="statusFilter" class="status-filter" aria-label="Filter patients by status">
+                    <option value="All">All Patients (<?= $counts['All'] ?>)</option>
+                    <option value="Admitted">Admitted (<?= $counts['Admitted'] ?>)</option>
+                    <option value="Emergency">Emergency (<?= $counts['Emergency'] ?>)</option>
+                    <option value="Outpatient">Outpatient (<?= $counts['Outpatient'] ?>)</option>
+                    <option value="Discharged">Discharged (<?= $counts['Discharged'] ?>)</option>
+                </select>
             </div>
 
             <div class="patients-list" id="patientsList">
