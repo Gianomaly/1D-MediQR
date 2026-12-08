@@ -189,7 +189,7 @@ function status_class(string $status): string {
             <a href="../alerts/alerts.html" class="nav-item badge-item">
                 <i class="fa-solid fa-bell nav-icon"></i><span class="nav-text">Alerts</span>
             </a>
-            <a href="../staff_profile/staff_profile.html" class="nav-item">
+            <a href="../staff_profile/staff_profile.php" class="nav-item">
                 <i class="fa-solid fa-user nav-icon"></i><span class="nav-text">Profile</span>
             </a>
         </nav>
