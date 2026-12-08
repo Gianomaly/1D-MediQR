@@ -82,12 +82,26 @@ $payload = 'MEDIQR:' . $token;
         .qr-btn{border:0;border-radius:8px;padding:11px 16px;font-weight:600;text-decoration:none;cursor:pointer;background:#1769aa;color:#fff}
         .qr-btn.secondary{background:#edf2f7;color:#34495e}
         .note{font-size:12px;color:#8492a6!important}
-        @media print{body{background:#fff!important}.qr-page{margin:0 auto}.qr-card{border:0;box-shadow:none}.qr-actions{display:none}}
+        .wristband-print{display:none}
+        @page{size:A4 landscape;margin:10mm}
+        @media print{
+            html,body{width:100%;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;background:#fff!important}
+            .qr-page{width:100%;max-width:none;margin:0!important;padding:0!important}
+            .screen-only{display:none!important}
+            .wristband-print{display:flex!important;box-sizing:border-box;width:250mm;height:35mm;margin:0 auto;padding:2mm 4mm;border:0.35mm dashed #777;align-items:center;gap:5mm;overflow:hidden;background:#fff;color:#111}
+            .wristband-qr{width:30mm;height:30mm;flex:0 0 30mm;display:flex;align-items:center;justify-content:center}
+            .wristband-qr img,.wristband-qr canvas{display:block!important;width:30mm!important;height:30mm!important;max-width:none!important;max-height:none!important}
+            .wristband-details{min-width:0;flex:1;font-family:Arial,sans-serif;line-height:1.2}
+            .wristband-brand{font-size:8pt;font-weight:700;letter-spacing:1.1pt;text-transform:uppercase;margin-bottom:2mm}
+            .wristband-name{font-size:17pt;font-weight:700;overflow-wrap:anywhere;margin-bottom:1.5mm}
+            .wristband-id{font-size:11pt;font-weight:600}
+            .wristband-instruction{font-size:7pt;color:#555;margin-top:2mm}
+        }
     </style>
 </head>
 <body>
 <main class="qr-page">
-    <section class="qr-card">
+    <section class="qr-card screen-only">
         <h1>Patient QR Code</h1>
         <p><strong><?= h($name) ?></strong></p>
         <p>Hospital ID: <strong><?= h($patient['hospital_id']) ?></strong></p>
@@ -95,23 +109,37 @@ $payload = 'MEDIQR:' . $token;
         <p>Scan this code using the MediQR scanner. The code contains a secure random identifier only, not patient details.</p>
         <p class="note">Keep this QR code with the correct patient's identification materials. Do not share it publicly.</p>
         <div class="qr-actions">
-            <button class="qr-btn" type="button" onclick="window.print()">Print QR Code</button>
+            <button class="qr-btn" type="button" onclick="window.print()">Print Wristband</button>
             <a class="qr-btn secondary" href="patient_profile.php?id=<?= (int)$id ?>">Back to Patient Profile</a>
+        </div>
+    </section>
+
+    <section class="wristband-print" aria-label="Printable patient wristband label">
+        <div class="wristband-qr"><div id="qrcode-print"></div></div>
+        <div class="wristband-details">
+            <div class="wristband-brand">MediQR · Patient Identification</div>
+            <div class="wristband-name"><?= h($name) ?></div>
+            <div class="wristband-id">Hospital ID: <?= h($patient['hospital_id']) ?></div>
+            <div class="wristband-instruction">Scan using the MediQR scanner. Cut along the dashed border.</div>
         </div>
     </section>
 </main>
 <script>
 if (typeof QRCode !== 'undefined') {
-    new QRCode(document.getElementById('qrcode'), {
-        text: <?= json_encode($payload) ?>,
+    const payload = <?= json_encode($payload) ?>;
+    const qrOptions = {
+        text: payload,
         width: 220,
         height: 220,
         colorDark: '#111827',
         colorLight: '#ffffff',
         correctLevel: QRCode.CorrectLevel.H
-    });
+    };
+    new QRCode(document.getElementById('qrcode'), qrOptions);
+    new QRCode(document.getElementById('qrcode-print'), qrOptions);
 } else {
     document.getElementById('qrcode').textContent = 'QR library could not load. Check your internet connection.';
+    document.getElementById('qrcode-print').textContent = 'QR unavailable';
 }
 </script>
 </body>
