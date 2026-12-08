@@ -70,7 +70,7 @@ $recentPatients = $patientsStmt->fetchAll(PDO::FETCH_ASSOC);
                     <p class="prompt"><?= h($staff['role_name']) ?> dashboard</p>
                 </div>
                 <div class="actions-group">
-                    <a href="../staff_profile/staff_profile.html" class="profile-link" aria-label="Open profile">
+                    <a href="../staff_profile/staff_profile.php" class="profile-link" aria-label="Open profile">
                         <span class="profile-btn"><?= h($initials ?: 'U') ?></span>
                     </a>
                 </div>
@@ -106,7 +106,7 @@ $recentPatients = $patientsStmt->fetchAll(PDO::FETCH_ASSOC);
                         <h3 class="card-heading">QR Scanner</h3>
                         <p class="card-subtext">Scan patient bracelet</p>
                     </a>
-                    <a href="../staff_profile/staff_profile.html" class="action-card card-purple">
+                    <a href="../staff_profile/staff_profile.php" class="action-card card-purple">
                         <span id="alerts-icon" class="card-icon"><i class="fa fa-user" aria-hidden="true"></i></span>
                         <h3 class="card-heading">My Profile</h3>
                         <p class="card-subtext">View staff account</p>
@@ -156,7 +156,7 @@ $recentPatients = $patientsStmt->fetchAll(PDO::FETCH_ASSOC);
             <a href="../patients/patients.php" class="nav-item"><i class="fa-solid fa-users nav-icon"></i><span class="nav-text">Patients</span></a>
             <a href="../qr_scanner/qr_scanner.html" class="nav-item scan-tab"><div class="scan-btn-wrapper"><i class="fa-solid fa-expand scan-icon"></i></div><span class="nav-text">Scan</span></a>
             <a href="../alerts/alerts.html" class="nav-item"><i class="fa-solid fa-bell nav-icon"></i><span class="nav-text">Alerts</span></a>
-            <a href="../staff_profile/staff_profile.html" class="nav-item"><i class="fa-solid fa-user nav-icon"></i><span class="nav-text">Profile</span></a>
+            <a href="../staff_profile/staff_profile.php" class="nav-item"><i class="fa-solid fa-user nav-icon"></i><span class="nav-text">Profile</span></a>
         </nav>
     </div>
 </div>
