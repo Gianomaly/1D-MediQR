@@ -46,9 +46,6 @@ $updated = $patient['updated_at'] ? date('F j, Y g:i A', strtotime($patient['upd
     <link rel="stylesheet" href="admin.css">
     <script src="https://kit.fontawesome.com/464eb7faeb.js" crossorigin="anonymous"></script>
     <style>
-        /* The shared admin stylesheet locks the dashboard to one screen. Profiles need normal page scrolling. */
-        html { min-height: 100%; }
-        body { height: auto !important; min-height: 100vh; overflow-x: hidden !important; overflow-y: auto !important; }
         .profile-workspace{max-width:1100px;margin:0 auto;padding:36px 28px}
         .profile-top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px;flex-wrap:wrap}
         .profile-top h1{margin:0 0 6px;font-size:28px;color:#172b4d}
@@ -71,7 +68,7 @@ $updated = $patient['updated_at'] ? date('F j, Y g:i A', strtotime($patient['upd
         @media(max-width:700px){.profile-workspace{padding:22px 14px}.profile-grid,.profile-fields{grid-template-columns:1fr}.profile-hero{align-items:flex-start}}
     </style>
 </head>
-<body>
+<body class="patient-profile-page">
 <div class="profile-workspace">
     <div class="profile-top">
         <div>
