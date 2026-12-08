@@ -246,16 +246,41 @@ try {
     }
 
     $patientFullName = trim($firstName . ' ' . $lastName);
-    $notificationTitle = 'Patient record updated: ' . $patientFullName;
-    $preview = array_slice($changes, 0, 8);
-    $notificationMessage = 'Hospital ID: ' . $hospitalId . "\n\nChanges:\n• " . implode("\n• ", $preview);
-    if (count($changes) > 8) $notificationMessage .= '; +' . (count($changes) - 8) . ' more change(s)';
-    $notificationMessage = mb_substr($notificationMessage, 0, 1800);
-    $urgency = ($status === 'Emergency' && ($oldPatient['patient_status'] ?? '') !== 'Emergency') ? 'Critical' : 'Medium';
+    $oldStatus = (string)($oldPatient['patient_status'] ?? '');
+    $statusChanged = $oldStatus !== $status;
+
+    // A status transition gets a dedicated, easy-to-recognize notification.
+    if ($statusChanged) {
+        $notificationTitle = 'Patient status changed: ' . $patientFullName;
+        $statusLine = 'Status: ' . $oldStatus . ' → ' . $status;
+        $urgency = 'Medium';
+        if ($status === 'Emergency') {
+            $urgency = 'Critical';
+        } elseif ($status === 'Admitted' && $oldStatus !== 'Admitted') {
+            $urgency = 'High';
+        } elseif ($oldStatus === 'Emergency' && $status !== 'Emergency') {
+            $urgency = 'High';
+        }
+    } else {
+        $notificationTitle = 'Patient record updated: ' . $patientFullName;
+        $urgency = 'Medium';
+    }
+
     // Allergy additions, removals, or edits are elevated because they can affect patient safety.
     foreach ($changes as $change) {
-        if ($urgency !== 'Critical' && stripos($change, 'allergy') !== false) { $urgency = 'High'; break; }
+        if ($urgency !== 'Critical' && stripos($change, 'allergy') !== false) {
+            $urgency = 'High';
+            break;
+        }
     }
+
+    $preview = array_slice($changes, 0, 8);
+    $messageLines = ['Hospital ID: ' . $hospitalId];
+    if ($statusChanged) $messageLines[] = $statusLine;
+    if ($preview) $messageLines[] = 'Changes: ' . implode("\n• ", $preview);
+    $notificationMessage = mb_substr(implode("\n\n", $messageLines), 0, 1800);
+    if (count($changes) > 8) $notificationMessage .= "\n+" . (count($changes) - 8) . ' more change(s)';
+
     if ($changes) {
         $notify = $pdo->prepare("
             INSERT INTO notifications (staff_id, patient_id, title, message, category, severity)
