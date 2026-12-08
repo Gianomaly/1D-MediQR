@@ -357,3 +357,31 @@ body {
     .tabs-container { gap: 4px; }
     .tab-btn { padding: 8px 5px; font-size: 12px; }
 }
+
+
+/* Visible urgency labels: the word remains clear even without color. */
+.alert-title-row {
+    gap: 7px;
+    flex-wrap: wrap;
+}
+.alert-title-row h3 {
+    flex: 1 1 150px;
+    min-width: 0;
+}
+.severity-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    padding: 4px 7px;
+    border-radius: 6px;
+    font-size: 9px;
+    line-height: 1;
+    font-weight: 800;
+    letter-spacing: .45px;
+    border: 1px solid transparent;
+}
+.severity-critical { color: #b91c1c; background: #fee2e2; border-color: #fecaca; }
+.severity-high { color: #c2410c; background: #ffedd5; border-color: #fed7aa; }
+.severity-medium { color: #1d4ed8; background: #dbeafe; border-color: #bfdbfe; }
+.severity-low { color: #047857; background: #d1fae5; border-color: #a7f3d0; }
