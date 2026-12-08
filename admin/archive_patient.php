@@ -56,6 +56,7 @@ try {
         $notificationTitle = 'Patient record archived: ' . $fullName;
         $notificationMessage = 'Hospital ID: ' . $patientDetails['hospital_id'] . "\n\nStatus: " . $patient['patient_status'] . ' → Archived';
 
+        // Notify all active clinical staff and administrators, including the administrator who archived the record.
         $notify = $pdo->prepare("
             INSERT INTO notifications (staff_id, patient_id, title, message, category, severity)
             SELECT sa.staff_id, ?, ?, ?, 'Patient', 'Medium'
@@ -67,9 +68,9 @@ try {
                   'Radiologic Technologist', 'Pharmacist', 'Physical Therapist',
                   'Respiratory Therapist', 'Nursing Assistant', 'Medical Records Officer'
               )
-              AND sa.staff_id <> ?
+
         ");
-        $notify->execute([$id, $notificationTitle, $notificationMessage, (int)$_SESSION['staff_id']]);
+        $notify->execute([$id, $notificationTitle, $notificationMessage]);
 
         $log = $pdo->prepare('INSERT INTO activity_logs (staff_id, activity_type, description) VALUES (?, ?, ?)');
         $log->execute([(int)$_SESSION['staff_id'], 'Patient Archived', 'Archived patient record ID ' . $id]);
