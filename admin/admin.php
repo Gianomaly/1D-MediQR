@@ -228,6 +228,37 @@ if (empty($_SESSION['csrf_token'])) {
                         </div>
                     </div>
 
+
+                    <div class="form-section">
+                        <h3 class="section-title">Clinical Information</h3>
+                        <p style="margin:0 0 16px;color:#718096;font-size:13px">Optional. Add one record per line using the formats shown. Leave a section blank if information is not available.</p>
+                        <div class="field" style="margin-bottom:18px">
+                            <label for="clinical_allergies">Allergies</label>
+                            <textarea id="clinical_allergies" name="clinical_allergies" rows="3" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #d8e0e9;border-radius:8px;font:inherit" placeholder="Allergen | Reaction | Severity&#10;Example: Penicillin | Skin rash | Moderate"></textarea>
+                            <small>Format: Allergen | Reaction | Severity (Mild, Moderate, Severe, or Unknown)</small>
+                        </div>
+                        <div class="field" style="margin-bottom:18px">
+                            <label for="clinical_medications">Current medications</label>
+                            <textarea id="clinical_medications" name="clinical_medications" rows="3" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #d8e0e9;border-radius:8px;font:inherit" placeholder="Medication | Dosage | Frequency&#10;Example: Paracetamol | 500 mg | Every 6 hours as needed"></textarea>
+                            <small>Format: Medication name | Dosage | Frequency</small>
+                        </div>
+                        <div class="field" style="margin-bottom:18px">
+                            <label for="clinical_history">Medical history</label>
+                            <textarea id="clinical_history" name="clinical_history" rows="3" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #d8e0e9;border-radius:8px;font:inherit" placeholder="Condition | Description | Date (YYYY-MM-DD)&#10;Example: Asthma | Diagnosed during childhood | 2015-06-10"></textarea>
+                            <small>Format: Condition | Description | Date (YYYY-MM-DD, optional)</small>
+                        </div>
+                        <div class="field" style="margin-bottom:18px">
+                            <label for="clinical_diagnoses">Diagnosis</label>
+                            <textarea id="clinical_diagnoses" name="clinical_diagnoses" rows="3" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #d8e0e9;border-radius:8px;font:inherit" placeholder="Diagnosis | Notes | Date (YYYY-MM-DD)&#10;Example: Acute bronchitis | For monitoring | 2026-12-08"></textarea>
+                            <small>Format: Diagnosis | Notes | Date (YYYY-MM-DD, optional)</small>
+                        </div>
+                        <div class="field">
+                            <label for="clinical_labs">Laboratory results</label>
+                            <textarea id="clinical_labs" name="clinical_labs" rows="3" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #d8e0e9;border-radius:8px;font:inherit" placeholder="Test | Result | Reference range | Remarks | Date (YYYY-MM-DD)&#10;Example: Hemoglobin | 14 g/dL | 12-16 g/dL | Within range | 2026-12-08"></textarea>
+                            <small>Format: Test | Result | Reference range | Remarks | Date (YYYY-MM-DD, optional)</small>
+                        </div>
+                    </div>
+
                     <div class="form-actions">
                         <a href="#patients" class="btn btn-secondary">Cancel</a>
                         <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save patient</button>
