@@ -134,7 +134,7 @@ try {
         INNER JOIN staff_roles sr ON sr.role_id = sa.role_id
         WHERE sa.account_status = 'Active'
           AND sr.role_name IN (
-              'Doctor', 'Nurse', 'Medical Technologist', 'Midwife', 'Dentist',
+              'Administrator', 'Doctor', 'Nurse', 'Medical Technologist', 'Midwife', 'Dentist',
               'Radiologic Technologist', 'Pharmacist', 'Physical Therapist',
               'Respiratory Therapist', 'Nursing Assistant', 'Medical Records Officer'
           )
