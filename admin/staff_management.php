@@ -85,7 +85,7 @@ function staffName(array $row): string {
     <nav class="sidebar-menu">
         <a href="admin.php#patients" class="menu-item"><i class="fa-solid fa-users"></i><span>Patients</span></a>
         <a href="admin.php#add" class="menu-item"><i class="fa-solid fa-user-plus"></i><span>Add Patient</span></a>
-        <a href="../alerts/alerts.php" class="menu-item admin-notifications-link"><i class="fa-solid fa-bell"></i><span>Notifications</span><?php if ($adminUnreadCount > 0): ?><span class="admin-notification-badge"><?= $adminUnreadCount > 99 ? '99+' : $adminUnreadCount ?></span><?php endif; ?></a>
+        <a href="notifications.php" class="menu-item admin-notifications-link"><i class="fa-solid fa-bell"></i><span>Notifications</span><?php if ($adminUnreadCount > 0): ?><span class="admin-notification-badge"><?= $adminUnreadCount > 99 ? '99+' : $adminUnreadCount ?></span><?php endif; ?></a>
         <a href="staff_management.php" class="menu-item active"><i class="fa-solid fa-user-shield"></i><span>Staff Management</span></a>
     </nav>
     <div class="sidebar-footer">
