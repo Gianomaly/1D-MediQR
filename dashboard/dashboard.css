@@ -13,15 +13,26 @@ body {
     align-items: flex-start;
 }
 
-.app-container {
+.phone-container {
     width: 100%;
-    max-width: 412px;
-    min-height: 100%;
+    max-width: 410px;
+    background: #ffffff;
+    min-height: 844px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    border-radius: 40px;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+.screen {
+    display: flex;
+    flex-direction: column;
+    height: 844px;
     background-color: #ffffff;
-    padding: 24px 20px;
-    border: 1px solid #e2e8f0;
-    border-radius: 32px;
-    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+    padding: 16px 16px 0 16px;
+    position: relative;
 }
 
 main,
@@ -72,6 +83,7 @@ main,
     justify-content: center;
     font-weight: bold;
     cursor: pointer;
+    text-decoration: none;
 }
 
 .icon-btn {
@@ -446,7 +458,7 @@ main,
 
 /* Bottom Navigation */
 .bottom-nav {
-    position: sticky;
+    position: absolute;
     bottom: 0;
     left: 0;
     right: 0;
