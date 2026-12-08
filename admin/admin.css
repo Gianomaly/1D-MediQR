@@ -404,3 +404,6 @@ body.patient-profile-page {
   .admin-info strong { overflow-wrap: anywhere; }
   .menu-item { font-size: 12px; }
 }
+
+/* Mobile responsive layout */
+@media(max-width:760px){body{height:auto;min-height:100vh;overflow:auto}.admin-app-container{width:100%;min-height:100vh;height:auto;flex-direction:column}.sidebar{width:100%;height:auto;flex:none;border-right:0;border-bottom:1px solid #e5e7eb}.sidebar-brand{padding:14px 16px}.sidebar-menu{flex-direction:row;overflow-x:auto;padding:8px 10px;gap:6px}.menu-item{flex:0 0 auto;white-space:nowrap;padding:10px 12px}.sidebar-footer{padding:10px 14px}.main-content{width:100%;min-width:0}.workspace{width:100%;max-width:100%;padding:16px}.table-container,.table-wrapper{max-width:100%;overflow-x:auto}table{min-width:620px}}@media(max-width:420px){.workspace{padding:12px}.sidebar-brand{padding:12px}.brand-logo-img{width:36px;height:36px}.sidebar-footer{gap:8px}.admin-info strong{overflow-wrap:anywhere}.menu-item{font-size:12px}}
