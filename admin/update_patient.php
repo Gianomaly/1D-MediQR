@@ -229,7 +229,7 @@ try {
             foreach ($mapping as $formField => $dbField) {
                 $value = $row[$formField] ?? '';
                 if ($formField === 'date' && $value !== '') $value = $validDate($value) ?? '';
-                $values[$formField] = $normalizeValue($value);
+                $values[$formField] = ($formField === 'date' && $value !== '') ? substr($normalizeValue($value), 0, 10) : $normalizeValue($value);
             }
             $newEntries[mb_strtolower($name)] = $values;
         }
@@ -246,35 +246,32 @@ try {
     }
 
     $patientFullName = trim($firstName . ' ' . $lastName);
-    if (!$changes) {
-        $notificationTitle = 'Patient record reviewed: ' . $patientFullName;
-        $notificationMessage = 'No changes were detected in this patient record.';
-    } else {
-        $notificationTitle = 'Patient record updated: ' . $patientFullName;
-        $preview = array_slice($changes, 0, 8);
-        $notificationMessage = 'Hospital ID: ' . $hospitalId . "\\nChanges: " . implode('; ', $preview);
-        if (count($changes) > 8) $notificationMessage .= '; +' . (count($changes) - 8) . ' more change(s)';
-        $notificationMessage = mb_substr($notificationMessage, 0, 1800);
-    }
-    $urgency = in_array('allergies', array_keys(array_filter($clinicalSpecs, static fn($spec, $key) => false, ARRAY_FILTER_USE_BOTH)), true) ? 'High' : 'Medium';
+    $notificationTitle = 'Patient record updated: ' . $patientFullName;
+    $preview = array_slice($changes, 0, 8);
+    $notificationMessage = 'Hospital ID: ' . $hospitalId . "\\nChanges: " . implode('; ', $preview);
+    if (count($changes) > 8) $notificationMessage .= '; +' . (count($changes) - 8) . ' more change(s)';
+    $notificationMessage = mb_substr($notificationMessage, 0, 1800);
+    $urgency = ($status === 'Emergency' && ($oldPatient['patient_status'] ?? '') !== 'Emergency') ? 'Critical' : 'Medium';
     // Allergy additions, removals, or edits are elevated because they can affect patient safety.
     foreach ($changes as $change) {
         if (stripos($change, 'allergy') !== false) { $urgency = 'High'; break; }
     }
-    $notify = $pdo->prepare("
-        INSERT INTO notifications (staff_id, patient_id, title, message, category, severity)
-        SELECT sa.staff_id, ?, ?, ?, 'Patient', ?
-        FROM staff_accounts sa
-        INNER JOIN staff_roles sr ON sr.role_id = sa.role_id
-        WHERE sa.account_status = 'Active'
-          AND sr.role_name IN (
-              'Doctor', 'Nurse', 'Medical Technologist', 'Midwife', 'Dentist',
-              'Radiologic Technologist', 'Pharmacist', 'Physical Therapist',
-              'Respiratory Therapist', 'Nursing Assistant', 'Medical Records Officer'
-          )
-          AND sa.staff_id <> ?
-    ");
-    $notify->execute([$id, $notificationTitle, $notificationMessage, $urgency, $staffId]);
+    if ($changes) {
+        $notify = $pdo->prepare("
+            INSERT INTO notifications (staff_id, patient_id, title, message, category, severity)
+            SELECT sa.staff_id, ?, ?, ?, 'Patient', ?
+            FROM staff_accounts sa
+            INNER JOIN staff_roles sr ON sr.role_id = sa.role_id
+            WHERE sa.account_status = 'Active'
+              AND sr.role_name IN (
+                  'Doctor', 'Nurse', 'Medical Technologist', 'Midwife', 'Dentist',
+                  'Radiologic Technologist', 'Pharmacist', 'Physical Therapist',
+                  'Respiratory Therapist', 'Nursing Assistant', 'Medical Records Officer'
+              )
+              AND sa.staff_id <> ?
+        ");
+        $notify->execute([$id, $notificationTitle, $notificationMessage, $urgency, $staffId]);
+    }
 
     $log = $pdo->prepare('INSERT INTO activity_logs (staff_id, activity_type, description) VALUES (?, ?, ?)');
     $log->execute([$staffId, 'Patient Updated', 'Updated patient record ID ' . $id . '; changes detected: ' . count($changes)]);
