@@ -88,7 +88,7 @@ function status_class(string $status): string {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MediQR - Patients Directory</title>
-    <link rel="stylesheet" href="patients.css">
+    <link rel="stylesheet" href="patients.css?v=63104f9">
     <script src="https://kit.fontawesome.com/464eb7faeb.js" crossorigin="anonymous"></script>
     <script src="patients.js" defer></script>
 </head>
