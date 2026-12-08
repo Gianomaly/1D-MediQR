@@ -40,6 +40,36 @@ if ($dateTo !== '') {
 
 $whereSql = $where ? 'WHERE ' . implode(' AND ', $where) : '';
 
+/*
+ * Record the export action before generating the CSV.
+ * The description stores filter criteria only, never exported log contents.
+ */
+try {
+    $filterSummary = [];
+    if ($activityFilter !== '') $filterSummary[] = 'Activity type: ' . mb_substr($activityFilter, 0, 80);
+    if ($staffFilter !== null) $filterSummary[] = 'Staff account ID: ' . $staffFilter;
+    if ($dateFrom !== '') $filterSummary[] = 'From: ' . $dateFrom;
+    if ($dateTo !== '') $filterSummary[] = 'To: ' . $dateTo;
+
+    $description = 'Exported activity logs as CSV.';
+    if ($filterSummary) {
+        $description .= ' Filters: ' . implode('; ', $filterSummary) . '.';
+    } else {
+        $description .= ' No filters applied.';
+    }
+
+    $audit = $pdo->prepare("
+        INSERT INTO activity_logs (staff_id, activity_type, description, created_at)
+        VALUES (?, 'Activity Logs Exported', ?, NOW())
+    ");
+    $audit->execute([
+        (int)($_SESSION['staff_id'] ?? 0),
+        $description
+    ]);
+} catch (Throwable $e) {
+    error_log('MediQR activity export audit error: ' . $e->getMessage());
+}
+
 try {
     $query = $pdo->prepare("
         SELECT al.activity_id, al.staff_id, al.activity_type, al.description, al.created_at,
