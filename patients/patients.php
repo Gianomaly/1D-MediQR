@@ -138,8 +138,7 @@ function status_class(string $status): string {
                         $avatarColor = $avatarColors[$index % count($avatarColors)];
                         $searchText = strtolower($name . ' ' . $patient['hospital_id'] . ' ' . ($patient['ward'] ?? '') . ' ' . $status);
                     ?>
-                    <a
-                        href="../patient_profile/patient_profile.php?id=<?= (int)$patient['patient_id'] ?>"
+                    <div
                         class="patient-card"
                         data-status="<?= h($status) ?>"
                         data-search="<?= h($searchText) ?>"
@@ -160,7 +159,7 @@ function status_class(string $status): string {
                             </div>
                         </div>
                         <i class="fa-solid fa-chevron-right arrow-icon"></i>
-                    </a>
+                    </div>
                     <?php endforeach; ?>
                     <div id="noSearchResults" class="empty-patients" hidden>
                         <i class="fa-solid fa-magnifying-glass"></i>
