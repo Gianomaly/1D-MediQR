@@ -294,3 +294,66 @@ body {
     border-radius: 50%;
     z-index: 2;
 }
+.alert-card[hidden], .empty-filter[hidden] { display: none !important; }
+
+.header-actions form { margin: 0; }
+.mark-read-link {
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: #2563eb;
+}
+.mark-read-link:hover { text-decoration: underline; }
+
+.alert-card.unread { border-color: #dbeafe; background: #f8fbff; }
+.alert-card.critical { background: #fff7f7; border-color: #fecaca; }
+.alert-icon-box.orange { background: #ffedd5; color: #ea580c; }
+.alert-icon-box.purple { background: #f3e8ff; color: #9333ea; }
+
+.alert-patient {
+    display: block;
+    color: #64748b;
+    font-size: 11px;
+    margin: 0 0 5px;
+}
+.alert-patient-link {
+    display: inline-block;
+    margin-top: 7px;
+    color: #2563eb;
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: none;
+}
+.alert-patient-link:hover { text-decoration: underline; }
+
+.empty-alerts, .empty-filter {
+    text-align: center;
+    padding: 55px 24px;
+    color: #64748b;
+}
+.empty-alerts-icon {
+    width: 62px;
+    height: 62px;
+    margin: 0 auto 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 20px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 25px;
+}
+.empty-alerts h3 { color: #1f2937; font-size: 16px; margin-bottom: 7px; }
+.empty-alerts p { font-size: 12px; line-height: 1.5; }
+.alert-time { display: block; margin-top: 3px; }
+
+@media (max-width: 430px) {
+    body { align-items: stretch; }
+    .phone-container { min-height: 100vh; border-radius: 0; }
+    .screen { height: 100vh; height: 100dvh; min-height: 0; }
+    .tabs-container { gap: 4px; }
+    .tab-btn { padding: 8px 5px; font-size: 12px; }
+}
