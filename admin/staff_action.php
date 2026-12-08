@@ -42,6 +42,9 @@ try {
         finish('error');
     }
 
+    $staffNameForAudit = trim(($account['first_name'] ?? '') . ' ' . ($account['last_name'] ?? ''));
+    if ($staffNameForAudit === '') $staffNameForAudit = $account['username'];
+
     if ($action === 'approve') {
         $roleId = filter_var($_POST['role_id'] ?? null, FILTER_VALIDATE_INT);
         if (!$roleId || $roleId < 1) {
@@ -58,19 +61,29 @@ try {
 
         $update = $pdo->prepare("UPDATE staff_accounts SET role_id = ?, account_status = 'Active', updated_at = CURRENT_TIMESTAMP WHERE staff_id = ?");
         $update->execute([$roleId, $staffId]);
-        $description = 'Approved staff account ID ' . $staffId . ' and assigned role ' . $role['role_name'] . '.';
+        $description = 'Approved a staff registration and activated the account. '
+            . 'Staff name: ' . $staffNameForAudit . '. '
+            . 'Employee ID: ' . $account['employee_id'] . '. '
+            . 'Username: ' . $account['username'] . '. '
+            . 'Staff account ID: ' . $staffId . '. '
+            . 'Assigned role: ' . $role['role_name'] . '. '
+            . 'New account status: Active.';
         $activityType = 'Staff Account Approved';
         $result = 'approved';
     } else {
         $update = $pdo->prepare("UPDATE staff_accounts SET account_status = 'Inactive', updated_at = CURRENT_TIMESTAMP WHERE staff_id = ?");
         $update->execute([$staffId]);
-        $description = 'Rejected registration request for staff account ID ' . $staffId . '.';
+        $description = 'Rejected a staff registration request and set the account to Inactive. '
+            . 'Staff name: ' . $staffNameForAudit . '. '
+            . 'Employee ID: ' . $account['employee_id'] . '. '
+            . 'Username: ' . $account['username'] . '. '
+            . 'Staff account ID: ' . $staffId . '. '
+            . 'Previous account status: Pending. New account status: Inactive.';
         $activityType = 'Staff Registration Rejected';
         $result = 'rejected';
     }
 
-    $staffName = trim(($account['first_name'] ?? '') . ' ' . ($account['last_name'] ?? ''));
-    if ($staffName === '') $staffName = $account['username'];
+    $staffName = $staffNameForAudit;
 
     if ($action === 'approve') {
         // Notify the newly approved staff member so they know they can now sign in.
