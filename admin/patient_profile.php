@@ -77,6 +77,9 @@ $updated = $patient['updated_at'] ? date('F j, Y g:i A', strtotime($patient['upd
         </div>
         <div class="profile-actions">
             <a class="profile-btn primary" href="edit_patient.php?id=<?= (int)$patient['patient_id'] ?>"><i class="fa-solid fa-pen"></i> Edit Patient</a>
+            <?php if ($patient['patient_status'] !== 'Archived'): ?>
+            <a class="profile-btn primary" href="patient_qr.php?id=<?= (int)$patient['patient_id'] ?>"><i class="fa-solid fa-qrcode"></i> Generate / Print QR</a>
+            <?php endif; ?>
             <a class="profile-btn secondary" href="archive_patient.php?patient_id=<?= (int)$patient['patient_id'] ?>">Archive Patient</a>
             <a class="profile-btn secondary" href="admin.php#patients"><i class="fa-solid fa-arrow-left"></i> Back to patients</a>
             <button class="profile-btn primary" type="button" onclick="window.print()"><i class="fa-solid fa-print"></i> Print</button>
