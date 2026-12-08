@@ -55,6 +55,78 @@ document.addEventListener('DOMContentLoaded', () => {
         addDetail(details, 'Emergency Number', patient.emergency_number);
         resultCard.appendChild(details);
 
+
+        function addClinicalSection(title, iconClass, rows, renderRow) {
+            const section = document.createElement('details');
+            section.className = 'clinical-section';
+            section.open = false;
+
+            const summary = document.createElement('summary');
+            const titleWrap = document.createElement('span');
+            const icon = document.createElement('i');
+            icon.className = iconClass;
+            const titleText = document.createElement('span');
+            titleText.textContent = title;
+            titleWrap.append(icon, titleText);
+
+            const count = document.createElement('span');
+            count.className = 'clinical-count';
+            count.textContent = String(rows.length);
+            summary.append(titleWrap, count);
+            section.appendChild(summary);
+
+            const content = document.createElement('div');
+            content.className = 'clinical-section-content';
+            if (!rows.length) {
+                const empty = document.createElement('p');
+                empty.className = 'clinical-empty';
+                empty.textContent = 'No records available.';
+                content.appendChild(empty);
+            } else {
+                rows.forEach(row => {
+                    const item = document.createElement('article');
+                    item.className = 'clinical-item';
+                    renderRow(item, row);
+                    content.appendChild(item);
+                });
+            }
+            section.appendChild(content);
+            resultCard.appendChild(section);
+        }
+
+        function addClinicalText(item, label, value) {
+            const line = document.createElement('p');
+            const strong = document.createElement('strong');
+            strong.textContent = label + ': ';
+            const span = document.createElement('span');
+            span.textContent = value || 'Not provided';
+            line.append(strong, span);
+            item.appendChild(line);
+        }
+
+        const clinical = patient.clinical || {};
+        addClinicalSection('Allergies', 'fa-solid fa-triangle-exclamation', clinical.allergies || [], (item, row) => {
+            const heading = document.createElement('h4'); heading.textContent = row.allergy_name || 'Allergy'; item.appendChild(heading);
+            addClinicalText(item, 'Reaction', row.reaction); addClinicalText(item, 'Severity', row.severity);
+        });
+        addClinicalSection('Current Medications', 'fa-solid fa-pills', clinical.medications || [], (item, row) => {
+            const heading = document.createElement('h4'); heading.textContent = row.medication_name || 'Medication'; item.appendChild(heading);
+            addClinicalText(item, 'Dosage', row.dosage); addClinicalText(item, 'Frequency', row.frequency); addClinicalText(item, 'Status', row.medication_status);
+        });
+        addClinicalSection('Medical History', 'fa-solid fa-clock-rotate-left', clinical.history || [], (item, row) => {
+            const heading = document.createElement('h4'); heading.textContent = row.condition_name || 'Medical condition'; item.appendChild(heading);
+            addClinicalText(item, 'Description', row.description); addClinicalText(item, 'Date', row.diagnosis_date);
+        });
+        addClinicalSection('Diagnoses', 'fa-solid fa-stethoscope', clinical.diagnoses || [], (item, row) => {
+            const heading = document.createElement('h4'); heading.textContent = row.diagnosis || 'Diagnosis'; item.appendChild(heading);
+            addClinicalText(item, 'Notes', row.prognosis); addClinicalText(item, 'Date', row.diagnosis_date); addClinicalText(item, 'Status', row.status);
+        });
+        addClinicalSection('Laboratory Results', 'fa-solid fa-flask', clinical.labs || [], (item, row) => {
+            const heading = document.createElement('h4'); heading.textContent = row.test_name || 'Laboratory test'; item.appendChild(heading);
+            addClinicalText(item, 'Result', row.result); addClinicalText(item, 'Reference range', row.reference_range);
+            addClinicalText(item, 'Remarks', row.remarks); addClinicalText(item, 'Date', row.test_date);
+        });
+
         const note = document.createElement('p');
         note.className = 'privacy-note';
         note.textContent = 'Patient information is confidential. Only use or share it as permitted by your hospital duties.';
