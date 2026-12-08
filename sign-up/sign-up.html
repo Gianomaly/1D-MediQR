@@ -21,6 +21,7 @@
     <main class="auth-form-section">
       <h2 class="welcome-heading">Create Account</h2>
       <p class="welcome-subtext">Register your staff profile to request system access.</p>
+      <div id="registration-message" role="status" style="display:none; padding:12px; margin-bottom:16px; border-radius:10px; font-size:13px;"></div>
 
       <form class="auth-form" action="../register.php" method="POST">
         <div class="form-group">
@@ -103,5 +104,25 @@
     </footer>
   </div>
 
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const message = document.getElementById("registration-message");
+    const success = params.get("success");
+    const error = params.get("error");
+    const messages = {
+      pending: ["Registration submitted! Your account is pending administrator approval. You can log in once it has been approved.", "#e8f5e9", "#216e39"],
+      invalid: ["Please complete all fields correctly. Your password must be at least 8 characters.", "#fff4e5", "#8a4b08"],
+      exists: ["That employee ID, username, or email is already registered.", "#fff4e5", "#8a4b08"],
+      role: ["The selected role is unavailable. Please contact the administrator.", "#fff4e5", "#8a4b08"],
+      server: ["We could not complete your registration. Please try again later.", "#fdecec", "#a12622"]
+    };
+    const item = success ? messages[success] : messages[error];
+    if (item) {
+      message.textContent = item[0];
+      message.style.backgroundColor = item[1];
+      message.style.color = item[2];
+      message.style.display = "block";
+    }
+  </script>
 </body>
 </html>
