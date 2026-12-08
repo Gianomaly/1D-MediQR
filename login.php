@@ -11,6 +11,27 @@ $identifier = trim($_POST['username'] ?? '');
 $password = $_POST['password'] ?? '';
 
 if ($identifier === '' || $password === '') {
+    // Record denied sign-in attempts in the audit trail. Never store the submitted password.
+    try {
+        $auditIp = substr((string)($_SERVER['REMOTE_ADDR'] ?? 'Unknown IP'), 0, 45);
+        $auditIdentifier = substr($identifier, 0, 100);
+        $auditReason = !$staff
+            ? 'Unknown username or Employee ID.'
+            : ($staff['account_status'] !== 'Active'
+                ? 'Account is not active (status: ' . $staff['account_status'] . ').'
+                : 'Incorrect password.');
+        $audit = $pdo->prepare(
+            'INSERT INTO activity_logs (staff_id, activity_type, description) VALUES (?, ?, ?)'
+        );
+        $audit->execute([
+            $staff ? (int)$staff['staff_id'] : null,
+            'Failed Login',
+            'Denied sign-in attempt for identifier "' . $auditIdentifier . '". Reason: ' . $auditReason . ' IP address: ' . $auditIp
+        ]);
+    } catch (Throwable $error) {
+        error_log('MediQR failed-login activity log error: ' . $error->getMessage());
+    }
+
     header('Location: /index/index.html?error=1');
     exit;
 }
