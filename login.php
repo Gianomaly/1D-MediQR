@@ -39,14 +39,35 @@ if (!$staff || $staff['account_status'] !== 'Active' || !password_verify($passwo
                 : 'The password did not match the account.');
         $message = "A sign-in attempt was denied.\nAttempted username/Employee ID: "
             . $attemptedIdentifier . "\nReason: " . $reason . "\nIP address: " . $ip;
+        // Avoid flooding the administrator inbox when the same identifier and IP
+        // repeatedly fail within a short period. A fresh alert is sent after 10 minutes.
         $notify = $pdo->prepare("
             INSERT INTO notifications (staff_id, patient_id, title, message, category, severity)
             SELECT sa.staff_id, NULL, 'Security alert: failed sign-in attempt', ?, 'System', 'High'
             FROM staff_accounts sa
             INNER JOIN staff_roles sr ON sr.role_id = sa.role_id
-            WHERE sa.account_status = 'Active' AND sr.role_name = 'Administrator'
+            WHERE sa.account_status = 'Active'
+              AND sr.role_name = 'Administrator'
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM notifications recent
+                  WHERE recent.staff_id = sa.staff_id
+                    AND recent.title = 'Security alert: failed sign-in attempt'
+                    AND recent.category = 'System'
+                    AND recent.created_at >= (NOW() - INTERVAL 10 MINUTE)
+                    AND recent.message LIKE CONCAT(
+                        '%Attempted username/Employee ID: ',
+                        REPLACE(REPLACE(?, '%', '\\%'), '_', '\\_'),
+                        '%'
+                    )
+                    AND recent.message LIKE CONCAT(
+                        '%IP address: ',
+                        REPLACE(REPLACE(?, '%', '\\%'), '_', '\\_'),
+                        '%'
+                    )
+              )
         ");
-        $notify->execute([$message]);
+        $notify->execute([$message, $attemptedIdentifier, $ip]);
     } catch (Throwable $error) {
         error_log('MediQR failed-login notification error: ' . $error->getMessage());
     }
