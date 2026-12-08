@@ -87,6 +87,7 @@ function staffName(array $row): string {
         <a href="admin.php#add" class="menu-item"><i class="fa-solid fa-user-plus"></i><span>Add Patient</span></a>
         <a href="notifications.php" class="menu-item admin-notifications-link"><i class="fa-solid fa-bell"></i><span>Notifications</span><?php if ($adminUnreadCount > 0): ?><span class="admin-notification-badge"><?= $adminUnreadCount > 99 ? '99+' : $adminUnreadCount ?></span><?php endif; ?></a>
         <a href="staff_management.php" class="menu-item active"><i class="fa-solid fa-user-shield"></i><span>Staff Management</span></a>
+        <a href="activity_logs.php" class="menu-item"><i class="fa-solid fa-clock-rotate-left"></i><span>Activity Logs</span></a>
     </nav>
     <div class="sidebar-footer">
         <div class="admin-user-profile">
