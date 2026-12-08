@@ -61,18 +61,36 @@
           </div>
         </div>
 
-        <div class="form-group">
+        <div class="form-group role-form-group">
           <label for="role">HEALTHCARE ROLE</label>
-          <div class="input-wrapper">
-            <i class="fa-solid fa-user-doctor field-icon"></i>
+          <div class="input-wrapper role-select-wrapper">
+            <i class="fa-solid fa-staff-snake field-icon"></i>
             <select id="role" name="role" required>
-              <option value="" disabled selected>Select your role</option>
-              <option value="Doctor">Doctor</option>
-              <option value="Nurse">Nurse</option>
-              <option value="Medical Technologist">Medical Technologist</option>
-              <option value="Administrator">Administrator</option>
+              <option value="" disabled selected>Select your position</option>
+              <optgroup label="Medical & Clinical">
+                <option value="Doctor">Doctor / Physician</option>
+                <option value="Nurse">Registered Nurse</option>
+                <option value="Midwife">Midwife</option>
+                <option value="Dentist">Dentist</option>
+              </optgroup>
+              <optgroup label="Diagnostic & Pharmacy">
+                <option value="Medical Technologist">Medical Technologist</option>
+                <option value="Radiologic Technologist">Radiologic Technologist</option>
+                <option value="Pharmacist">Pharmacist</option>
+              </optgroup>
+              <optgroup label="Allied Health & Support">
+                <option value="Physical Therapist">Physical Therapist</option>
+                <option value="Respiratory Therapist">Respiratory Therapist</option>
+                <option value="Nursing Assistant">Nursing Assistant</option>
+                <option value="Medical Records Officer">Medical Records Officer</option>
+              </optgroup>
+              <optgroup label="System Administration">
+                <option value="Administrator">Administrator</option>
+              </optgroup>
             </select>
+            <i class="fa-solid fa-chevron-down select-arrow" aria-hidden="true"></i>
           </div>
+          <small class="field-hint">Choose the position that matches your official hospital role. Access is subject to administrator approval.</small>
         </div>
 
         <div class="form-group">
