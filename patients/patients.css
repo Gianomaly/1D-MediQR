@@ -475,3 +475,6 @@ body {
   .patients-main { min-width: 0; }
   input, select, button { max-width: 100%; }
 }
+
+/* Mobile responsive layout */
+@media(max-width:600px){html,body{width:100%;min-width:0;min-height:100%}body{padding:0;align-items:stretch}.phone-container{width:100%;max-width:none;min-height:100vh;min-height:100dvh;border-radius:0;box-shadow:none}.screen{width:100%;height:100vh;height:100dvh;min-height:0;padding-left:clamp(12px,4vw,16px);padding-right:clamp(12px,4vw,16px)}.patients-main{min-width:0}input,select,button{max-width:100%}}
