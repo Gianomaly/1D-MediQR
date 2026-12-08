@@ -20,7 +20,7 @@ body {
   max-width: 400px;
   min-height: 840px;
   border-radius: 40px;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05),
               0 8px 10px -6px rgba(0, 0, 0, 0.05);
   padding: 40px 24px;
   display: flex;
@@ -36,20 +36,20 @@ body {
   text-align: center;
 }
 
-.logo-image-wrapper {  
+.logo-image-wrapper {
   height: 52px;
   display: flex;
   align-items: center;
   justify-content: center;
   margin-bottom: 12px;
   border-radius: 14px;
-  overflow: hidden;            
+  overflow: hidden;
 }
 
 .brand-logo-img {
   width: 100%;
   height: 100%;
-  object-fit: contain;      
+  object-fit: contain;
 }
 
 .brand-name {
@@ -120,7 +120,7 @@ body {
   font-size: 14px;
   color: #0b1a30;
   outline: none;
-  transition: border-color 0.2s ease, background-color 0.2s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .input-wrapper input::placeholder {
@@ -130,6 +130,7 @@ body {
 .input-wrapper input:focus {
   border-color: #1e62d0;
   background-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(30, 98, 208, 0.09);
 }
 
 .field-icon {
@@ -137,6 +138,7 @@ body {
   left: 16px;
   color: #94a3b8;
   font-size: 15px;
+  pointer-events: none;
 }
 
 .toggle-password-icon {
@@ -233,31 +235,78 @@ body {
   color: #94a3b8;
   font-weight: 500;
 }
-/* Role selector */
+
+/* Healthcare role selector */
+.role-select-wrapper {
+  position: relative;
+}
+
 .input-wrapper select {
   width: 100%;
-  height: 48px;
-  background-color: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 0 16px 0 42px;
+  height: 52px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border: 1px solid #dbe4ef;
+  border-radius: 13px;
+  padding: 0 44px 0 44px;
   font-size: 14px;
-  color: #0b1a30;
+  font-weight: 600;
+  color: #24364b;
   outline: none;
   appearance: none;
+  -webkit-appearance: none;
   cursor: pointer;
-  transition: border-color 0.2s ease, background-color 0.2s ease;
+  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.035);
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
 }
 
 .input-wrapper select:focus {
   border-color: #1e62d0;
-  background-color: #ffffff;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(30, 98, 208, 0.10);
 }
 
 .input-wrapper select:invalid {
   color: #94a3b8;
+  font-weight: 500;
 }
 
 .input-wrapper select option {
   color: #0b1a30;
+  background: #ffffff;
+}
+
+.input-wrapper select optgroup {
+  color: #64748b;
+  font-weight: 700;
+}
+
+.select-arrow {
+  position: absolute;
+  right: 17px;
+  color: #64748b;
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.field-hint {
+  color: #8492a6;
+  font-size: 11px;
+  line-height: 1.45;
+  padding-left: 2px;
+}
+
+@media (max-width: 480px) {
+  body {
+    align-items: flex-start;
+  }
+
+  .auth-container {
+    min-height: auto;
+    border-radius: 28px;
+    padding: 32px 20px;
+  }
+
+  .auth-header {
+    margin-bottom: 26px;
+  }
 }
