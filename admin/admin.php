@@ -1,6 +1,11 @@
 <?php
+require_once __DIR__ . '/../db.php';
 require_once __DIR__ . '/../auth.php';
 require_role('Administrator');
+
+$notificationCountQuery = $pdo->prepare('SELECT COUNT(*) FROM notifications WHERE staff_id = ? AND is_read = 0');
+$notificationCountQuery->execute([(int) $_SESSION['staff_id']]);
+$adminUnreadCount = (int) $notificationCountQuery->fetchColumn();
 if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
@@ -13,6 +18,7 @@ if (empty($_SESSION['csrf_token'])) {
     <meta name="csrf-token" content="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
     <title>MediQR - Admin</title>
     <link rel="stylesheet" href="admin.css?v=clinical1">
+    <style>.admin-notifications-link{position:relative}.admin-notification-badge{margin-left:auto;min-width:21px;height:21px;padding:0 6px;border-radius:20px;background:#dc2626;color:#fff;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}</style>
     <script src="https://kit.fontawesome.com/464eb7faeb.js" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -34,6 +40,10 @@ if (empty($_SESSION['csrf_token'])) {
             </a>
             <a href="#add" class="menu-item" data-view="add">
                 <i class="fa-solid fa-user-plus"></i><span>Add Patient</span>
+            </a>
+            <a href="../alerts/alerts.php" class="menu-item admin-notifications-link">
+                <i class="fa-solid fa-bell"></i><span>Notifications</span>
+                <?php if ($adminUnreadCount > 0): ?><span class="admin-notification-badge"><?= $adminUnreadCount > 99 ? '99+' : $adminUnreadCount ?></span><?php endif; ?>
             </a>
             <a href="staff_management.php" class="menu-item">
                 <i class="fa-solid fa-user-shield"></i><span>Staff Management</span>
