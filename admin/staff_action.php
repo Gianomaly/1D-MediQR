@@ -26,7 +26,14 @@ if (!$staffId || $staffId < 1 || !in_array($action, ['approve', 'reject'], true)
 
 try {
     $pdo->beginTransaction();
-    $stmt = $pdo->prepare("SELECT staff_id, account_status FROM staff_accounts WHERE staff_id = ? FOR UPDATE");
+    $stmt = $pdo->prepare("
+        SELECT sa.staff_id, sa.account_status, sa.employee_id, sa.username,
+               sd.first_name, sd.last_name
+        FROM staff_accounts sa
+        LEFT JOIN staff_details sd ON sd.staff_id = sa.staff_id
+        WHERE sa.staff_id = ?
+        FOR UPDATE
+    ");
     $stmt->execute([$staffId]);
     $account = $stmt->fetch();
 
@@ -60,6 +67,36 @@ try {
         $description = 'Rejected registration request for staff account ID ' . $staffId . '.';
         $activityType = 'Staff Registration Rejected';
         $result = 'rejected';
+    }
+
+    $staffName = trim(($account['first_name'] ?? '') . ' ' . ($account['last_name'] ?? ''));
+    if ($staffName === '') $staffName = $account['username'];
+
+    if ($action === 'approve') {
+        // Notify the newly approved staff member so they know they can now sign in.
+        $staffNotice = $pdo->prepare("
+            INSERT INTO notifications (staff_id, patient_id, title, message, category, severity)
+            VALUES (?, NULL, 'MediQR account approved', ?, 'Account', 'Medium')
+        ");
+        $staffNotice->execute([
+            $staffId,
+            "Hello " . $staffName . ", your MediQR staff account has been approved.\\n\\nAssigned role: " . $role['role_name'] . "\\nEmployee ID: " . $account['employee_id'] . "\\n\\nYou may now sign in using your registered credentials."
+        ]);
+    } else {
+        // Keep other active administrators informed when a registration is rejected.
+        $adminNotice = $pdo->prepare("
+            INSERT INTO notifications (staff_id, patient_id, title, message, category, severity)
+            SELECT sa.staff_id, NULL, 'Staff registration request rejected', ?, 'Account', 'Low'
+            FROM staff_accounts sa
+            INNER JOIN staff_roles sr ON sr.role_id = sa.role_id
+            WHERE sa.account_status = 'Active'
+              AND sr.role_name = 'Administrator'
+              AND sa.staff_id <> ?
+        ");
+        $adminNotice->execute([
+            "A staff registration request was rejected.\\n\\nName: " . $staffName . "\\nEmployee ID: " . $account['employee_id'] . "\\nUsername: " . $account['username'] . "\\n\\nProcessed by: " . ($_SESSION['staff_name'] ?? $_SESSION['username'] ?? 'Administrator'),
+            (int)$_SESSION['staff_id']
+        ]);
     }
 
     $log = $pdo->prepare('INSERT INTO activity_logs (staff_id, activity_type, description) VALUES (?, ?, ?)');
