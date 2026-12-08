@@ -227,13 +227,15 @@ $endRecord = min($currentPage * $perPage, $totalLogs);
                 $actor=$fullName!==''?$fullName:($log['username']??'System');
                 $searchText=strtolower($actor.' '.($log['employee_id']??'').' '.($log['activity_type']??'').' '.($log['description']??''));
                 $username=$log['username']??'Not available';
+                $rawCreatedAt=$log['created_at']??'';
+                $displayCreatedAt=$rawCreatedAt!=='' ? date('M j, Y, g:i A', strtotime($rawCreatedAt)) : '';
             ?>
                 <tr class="audit-row" data-search="<?=audit_h($searchText)?>">
                     <td><span class="audit-type"><?=audit_h($log['activity_type']??'Activity')?></span></td>
                     <td class="audit-actor"><strong><?=audit_h($actor)?></strong><span><?=audit_h($log['employee_id']??'System / automated')?></span></td>
                     <td><div class="audit-description"><?=audit_h($log['description']??'No description provided.')?></div></td>
-                    <td class="audit-date"><?=audit_h($log['created_at']??'')?></td>
-                    <td><button type="button" class="audit-view-btn" data-id="<?= (int)$log['activity_id'] ?>" data-staff-id="<?= (int)($log['staff_id']??0) ?>" data-activity="<?=audit_h($log['activity_type']??'Activity')?>" data-actor="<?=audit_h($actor)?>" data-employee="<?=audit_h($log['employee_id']??'Not available')?>" data-username="<?=audit_h($username)?>" data-description="<?=audit_h($log['description']??'No description provided.')?>" data-date="<?=audit_h($log['created_at']??'')?>"><i class="fa-regular fa-eye"></i> View</button></td>
+                    <td class="audit-date"><?=audit_h($displayCreatedAt)?></td>
+                    <td><button type="button" class="audit-view-btn" data-id="<?= (int)$log['activity_id'] ?>" data-staff-id="<?= (int)($log['staff_id']??0) ?>" data-activity="<?=audit_h($log['activity_type']??'Activity')?>" data-actor="<?=audit_h($actor)?>" data-employee="<?=audit_h($log['employee_id']??'Not available')?>" data-username="<?=audit_h($username)?>" data-description="<?=audit_h($log['description']??'No description provided.')?>" data-date="<?=audit_h($displayCreatedAt)?>"><i class="fa-regular fa-eye"></i> View</button></td>
                 </tr>
             <?php endforeach;?>
             </tbody>
