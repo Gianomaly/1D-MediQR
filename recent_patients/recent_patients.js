@@ -1,0 +1,1 @@
+const cards=[...document.querySelectorAll('.patient')];cards.sort((a,b)=>0);
