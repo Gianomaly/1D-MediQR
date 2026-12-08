@@ -131,32 +131,50 @@ body {
     background-color: #ffffff;
 }
 
-/* Filters */
-.filter-chips {
+/* Status filter dropdown */
+.filter-container {
     display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+    flex-direction: column;
+    gap: 7px;
     margin: 0 4px 18px;
-    overflow: visible;
-    padding: 0 0 4px;
 }
 
-.chip {
-    background: #f3f6fa;
-    border: none;
-    padding: 8px 14px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 600;
+.filter-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
     color: #64748b;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: all 0.2s;
+    font-size: 12px;
+    font-weight: 700;
 }
 
-.chip.active {
-    background: #1e62d0;
-    color: #ffffff;
+.filter-label i {
+    color: #1e62d0;
+}
+
+.status-filter {
+    width: 100%;
+    appearance: none;
+    -webkit-appearance: none;
+    background-color: #f8fafc;
+    border: 1px solid #e5eaf0;
+    border-radius: 14px;
+    padding: 13px 42px 13px 14px;
+    color: #1a2530;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    outline: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364758b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    transition: border-color 0.2s, background-color 0.2s;
+}
+
+.status-filter:focus {
+    border-color: #1e62d0;
+    background-color: #ffffff;
 }
 
 /* Patient cards */
