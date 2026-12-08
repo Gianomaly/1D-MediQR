@@ -142,8 +142,25 @@ try {
     ");
     $notify->execute([$patientId, $notificationTitle, $notificationMessage]);
 
+    // Keep the audit trail descriptive without copying clinical details into the activity log.
+    $clinicalCounts = [];
+    foreach ([
+        'Allergies' => 'clinical_allergies',
+        'Medications' => 'clinical_medications',
+        'Medical history' => 'clinical_history',
+        'Diagnoses' => 'clinical_diagnoses',
+        'Laboratory results' => 'clinical_labs'
+    ] as $label => $key) {
+        $count = count(array_filter($rows($input[$key] ?? []), static function ($row) {
+            return is_array($row) && count(array_filter($row, static fn($value) => trim((string)$value) !== '')) > 0;
+        }));
+        if ($count > 0) $clinicalCounts[] = $label . ': ' . $count;
+    }
+    $auditDescription = 'Created patient record. Patient: ' . trim($firstName . ' ' . $lastName)
+        . '; Hospital ID: ' . $hospitalId . '; initial status: ' . $status;
+    if ($clinicalCounts) $auditDescription .= '; clinical sections recorded: ' . implode(', ', $clinicalCounts);
     $log = $pdo->prepare('INSERT INTO activity_logs (staff_id, activity_type, description) VALUES (?, ?, ?)');
-    $log->execute([(int)$_SESSION['staff_id'], 'Patient Created', 'Created patient record ID ' . $patientId]);
+    $log->execute([(int)$_SESSION['staff_id'], 'Patient Created', $auditDescription]);
     $pdo->commit();
     respond(201, ['success' => true, 'message' => 'Patient and clinical information saved.', 'patient_id' => $patientId]);
 } catch (InvalidArgumentException $e) {
