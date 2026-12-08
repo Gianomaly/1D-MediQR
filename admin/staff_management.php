@@ -111,7 +111,7 @@ function staffName(array $row): string {
         <a href="admin.php#patients" class="btn btn-secondary"><i class="fa-solid fa-arrow-left"></i> Back to patients</a>
     </div>
     <?php if (isset($_GET['result'])): ?>
-        <div class="staff-alert <?= $_GET['result'] === 'error' ? 'error' : '' ?>"><?= $_GET['result'] === 'approved' ? 'Staff account approved and activated.' : ($_GET['result'] === 'rejected' ? 'Registration request rejected.' : 'The action could not be completed. Please refresh and try again.') ?></div>
+        <div class="staff-alert <?= $_GET['result'] === 'error' ? 'error' : '' ?>"><?= $_GET['result'] === 'approved' ? 'Staff account approved and activated.' : ($_GET['result'] === 'rejected' ? 'Registration request rejected.' : ($_GET['result'] === 'role_updated' ? 'Staff role updated successfully. The change was recorded in Activity Logs.' : ($_GET['result'] === 'status_updated' ? 'Staff account status updated successfully. The change was recorded in Activity Logs.' : ($_GET['result'] === 'unchanged' ? 'No changes were made. The selected value is already assigned.' : ($_GET['result'] === 'last_admin' ? 'This action was blocked because at least one active Administrator must remain in the system.' : 'The action could not be completed. Please refresh and try again.'))))) ?></div>
     <?php endif; ?>
     <div class="staff-summary">
         <div class="staff-stat"><span>Total staff accounts</span><strong><?= count($staff) ?></strong></div>
