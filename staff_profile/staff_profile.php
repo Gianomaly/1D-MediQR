@@ -42,6 +42,14 @@ $initials = strtoupper(substr((string)($staff['first_name'] ?: $staff['username'
 $unreadQuery = $pdo->prepare('SELECT COUNT(*) FROM notifications WHERE staff_id = ? AND is_read = 0');
 $unreadQuery->execute([$staffId]);
 $unreadCount = (int)$unreadQuery->fetchColumn();
+$passkeyQuery = $pdo->prepare(
+    'SELECT credential_record_id, device_name, created_at, last_used_at, disabled_at
+     FROM webauthn_credentials WHERE staff_id = ? ORDER BY created_at DESC'
+);
+$passkeyQuery->execute([$staffId]);
+$passkeyCredentials = $passkeyQuery->fetchAll(PDO::FETCH_ASSOC);
+$activePasskeyCount = count(array_filter($passkeyCredentials, static fn($item) => $item['disabled_at'] === null));
+
 $notice = (string)($_GET['notice'] ?? '');
 $errors = [
     'profile_saved' => 'Your personal information has been updated.',
@@ -158,12 +166,42 @@ body{min-height:100vh;align-items:flex-start;padding:0;background:#f8fafc}
     </section>
 
     <h3 class="profile-section-title">LOGIN & ACCESS</h3>
-    <section class="profile-panel">
-        <div class="profile-menu-row">
+    <section class="profile-panel" id="passkey-panel" data-csrf="<?=profile_h($_SESSION['csrf_token'])?>">
+        <div class="profile-panel-head">
             <div class="menu-icon-box teal-bg"><i class="fa-solid fa-fingerprint"></i></div>
-            <div class="menu-item-text"><h4>Biometric login</h4><span><?=!empty($staff['biometric_registered'])?(!empty($staff['biometric_enabled'])?'Registered and enabled':'Registered but disabled'):'Not registered on this account'?></span></div>
-            <i class="fa-solid fa-chevron-right arrow-icon"></i>
+            <div><h3>Passkey sign-in</h3><p>Use your device's fingerprint, face recognition, PIN, or security key.</p></div>
         </div>
+        <div class="profile-notice" id="passkey-notice" role="status" aria-live="polite" style="display:none"></div>
+        <div class="profile-menu-row">
+            <div class="menu-item-text">
+                <h4>Passkey sign-in status</h4>
+                <span id="passkey-status-text"><?=!empty($staff['biometric_enabled'])?'Enabled':'Disabled'?> · <?=$activePasskeyCount?> active passkey<?= $activePasskeyCount===1?'':'s'?></span>
+            </div>
+            <label style="display:flex;align-items:center;gap:7px;font-size:11px;font-weight:700;color:#475569">
+                <input id="passkey-enabled" type="checkbox" <?=!empty($staff['biometric_enabled'])?'checked':''?> style="width:18px;height:18px" <?= $activePasskeyCount===0?'disabled':'' ?>>
+                Enabled
+            </label>
+        </div>
+        <button class="profile-save-btn" id="register-passkey" type="button"><i class="fa-solid fa-plus"></i> Register this device</button>
+        <div id="passkey-list" style="display:grid;gap:9px">
+        <?php if (!$passkeyCredentials): ?>
+            <p class="profile-readonly" id="no-passkeys">No passkeys have been registered yet.</p>
+        <?php else: foreach ($passkeyCredentials as $passkey): ?>
+            <div class="profile-menu-row passkey-item" data-passkey-id="<?= (int)$passkey['credential_record_id'] ?>">
+                <div class="menu-icon-box teal-bg"><i class="fa-solid fa-key"></i></div>
+                <div class="menu-item-text">
+                    <h4><?=profile_h($passkey['device_name'] ?: 'Unnamed passkey')?></h4>
+                    <span><?= $passkey['disabled_at'] === null ? 'Active' : 'Removed' ?> · Added <?=profile_h(date('M j, Y', strtotime($passkey['created_at'])))?></span>
+                </div>
+                <?php if ($passkey['disabled_at'] === null): ?>
+                <button type="button" class="remove-passkey" data-id="<?= (int)$passkey['credential_record_id'] ?>" style="border:0;background:#fff1f2;color:#be123c;border-radius:8px;padding:8px;font-size:10px;font-weight:800">Remove</button>
+                <?php endif; ?>
+            </div>
+        <?php endforeach; endif; ?>
+        </div>
+        <p class="profile-readonly">Your fingerprint or face data is never sent to MediQR. Your device stores and verifies it locally. Keep password sign-in available as a fallback.</p>
+    </section>
+    <section class="profile-panel">
         <div class="profile-menu-row">
             <div class="menu-icon-box blue-bg"><i class="fa-solid fa-bell"></i></div>
             <div class="menu-item-text"><h4>Unread notifications</h4><span><?=number_format($unreadCount)?> unread alert<?= $unreadCount===1?'':'s'?></span></div>
@@ -185,5 +223,6 @@ body{min-height:100vh;align-items:flex-start;padding:0;background:#f8fafc}
     <a href="staff_profile.php" class="nav-item active"><i class="fa-solid fa-user nav-icon"></i><span class="nav-text">Profile</span></a>
 </nav>
 </div></div>
+<script src="passkey_profile.js"></script>
 </body>
 </html>
