@@ -138,7 +138,7 @@ while ($row = $query->fetch(PDO::FETCH_ASSOC)) {
         $safeCsvValue($row['username']),
         $safeCsvValue($row['activity_type']),
         $safeCsvValue($row['description']),
-        $safeCsvValue($row['created_at'])
+        $safeCsvValue($row['created_at'] !== null ? date('M j, Y, g:i A', strtotime($row['created_at'])) : '')
     ]);
 }
 
