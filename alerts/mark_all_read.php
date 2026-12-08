@@ -10,6 +10,12 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 $staffId = (int) $_SESSION['staff_id'];
+$submittedToken = $_POST['csrf_token'] ?? '';
+$sessionToken = $_SESSION['csrf_token'] ?? '';
+if (!$sessionToken || !hash_equals($sessionToken, $submittedToken)) {
+    http_response_code(403);
+    exit('Invalid request token. Please refresh the page and try again.');
+}
 
 $activeCheck = $pdo->prepare("SELECT account_status FROM staff_accounts WHERE staff_id = ? LIMIT 1");
 $activeCheck->execute([$staffId]);
