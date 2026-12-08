@@ -73,7 +73,7 @@ $statusClass = match ($patient['patient_status']) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MediQR - <?= h($fullName) ?></title>
-<link rel="stylesheet" href="patient_profile.css?v=1">
+<link rel="stylesheet" href="patient_profile.css?v=2">
 <script src="https://kit.fontawesome.com/464eb7faeb.js" crossorigin="anonymous"></script>
 </head>
 <body>
