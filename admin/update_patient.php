@@ -28,57 +28,68 @@ $q=$pdo->prepare('UPDATE patients SET hospital_id=?,first_name=?,middle_name=?,l
 
 $q->execute([$hid,$fn,$mn?:null,$ln,$dob?:null,$sex,$blood,$contact?:null,$address?:null,$ec?:null,$en?:null,$ward?:null,$status,$id]);
 
-$lineList = static function($value): array {
-    return array_values(array_filter(array_map('trim', preg_split('/\\r\\n|\\r|\\n/', (string)$value)), static fn($line) => $line !== ''));
+$rows = static function ($value): array {
+    if (!is_array($value)) return [];
+    return array_values(array_filter($value, static fn($row) => is_array($row)));
 };
-$splitLine = static fn(string $line): array => array_map('trim', explode('|', $line));
-$validClinicalDate = static function(string $value): ?string {
+$validClinicalDate = static function ($value): ?string {
+    $value = trim((string)$value);
     if ($value === '') return null;
-    $d = DateTime::createFromFormat('Y-m-d', $value);
+    $d = DateTime::createFromFormat('!Y-m-d', $value);
     return ($d && $d->format('Y-m-d') === $value) ? $value : null;
 };
 
-// Replace the clinical lists in one transaction so the profile matches the submitted form.
+foreach (['clinical_history' => 'medical history', 'clinical_diagnoses' => 'diagnosis', 'clinical_labs' => 'laboratory'] as $key => $label) {
+    foreach ($rows($x[$key] ?? []) as $row) {
+        $dateText = trim($row['date'] ?? '');
+        if ($dateText !== '' && !$validClinicalDate($dateText)) {
+            reply(422, ['success'=>false, 'message'=>'A '.$label.' date is invalid. Please select a valid date.']);
+        }
+    }
+}
+
+$pdo->beginTransaction();
+$q=$pdo->prepare('UPDATE patients SET hospital_id=?,first_name=?,middle_name=?,last_name=?,date_of_birth=?,sex=?,blood_type=?,contact_number=?,address=?,emergency_contact=?,emergency_number=?,ward=?,patient_status=?,updated_at=CURRENT_TIMESTAMP WHERE patient_id=?');
+$q->execute([$hid,$fn,$mn?:null,$ln,$dob?:null,$sex,$blood,$contact?:null,$address?:null,$ec?:null,$en?:null,$ward?:null,$status,$id]);
+
 foreach (['patient_allergies','patient_medications','medical_history','patient_diagnoses','laboratory_results'] as $table) {
     $del = $pdo->prepare("DELETE FROM {$table} WHERE patient_id=?");
     $del->execute([$id]);
 }
-foreach ($lineList($x['clinical_allergies'] ?? '') as $line) {
-    [$name,$reaction,$severity] = array_pad($splitLine($line),3,'');
+foreach ($rows($x['clinical_allergies'] ?? []) as $row) {
+    $name = trim($row['allergen'] ?? '');
     if ($name === '') continue;
+    $severity = $row['severity'] ?? 'Unknown';
     if (!in_array($severity,['Mild','Moderate','Severe','Unknown'],true)) $severity='Unknown';
     $s=$pdo->prepare('INSERT INTO patient_allergies (patient_id,allergy_name,reaction,severity) VALUES (?,?,?,?)');
-    $s->execute([$id,mb_substr($name,0,150),$reaction?:null,$severity]);
+    $s->execute([$id,mb_substr($name,0,150),trim($row['reaction'] ?? '') ?: null,$severity]);
 }
-foreach ($lineList($x['clinical_medications'] ?? '') as $line) {
-    [$name,$dosage,$frequency] = array_pad($splitLine($line),3,'');
-    if ($name==='') continue;
+foreach ($rows($x['clinical_medications'] ?? []) as $row) {
+    $name = trim($row['name'] ?? '');
+    if ($name === '') continue;
     $s=$pdo->prepare('INSERT INTO patient_medications (patient_id,medication_name,dosage,frequency,medication_status) VALUES (?,?,?,?,"Active")');
-    $s->execute([$id,mb_substr($name,0,150),$dosage?:null,$frequency?:null]);
+    $s->execute([$id,mb_substr($name,0,150),trim($row['dosage'] ?? '') ?: null,trim($row['frequency'] ?? '') ?: null]);
 }
-foreach ($lineList($x['clinical_history'] ?? '') as $line) {
-    [$condition,$description,$dateText] = array_pad($splitLine($line),3,'');
-    if ($condition==='') continue;
-    $date=$validClinicalDate($dateText);
-    if ($dateText!=='' && !$date) reply(422,['success'=>false,'message'=>'A medical history date is invalid. Use YYYY-MM-DD.']);
+foreach ($rows($x['clinical_history'] ?? []) as $row) {
+    $condition = trim($row['condition'] ?? '');
+    if ($condition === '') continue;
+    $date = $validClinicalDate($row['date'] ?? '');
     $s=$pdo->prepare('INSERT INTO medical_history (patient_id,condition_name,description,diagnosis_date,recorded_by) VALUES (?,?,?,?,?)');
-    $s->execute([$id,mb_substr($condition,0,200),$description?:null,$date,(int)$_SESSION['staff_id']]);
+    $s->execute([$id,mb_substr($condition,0,200),trim($row['description'] ?? '') ?: null,$date,(int)$_SESSION['staff_id']]);
 }
-foreach ($lineList($x['clinical_diagnoses'] ?? '') as $line) {
-    [$diagnosis,$notes,$dateText] = array_pad($splitLine($line),3,'');
-    if ($diagnosis==='') continue;
-    $date=$validClinicalDate($dateText);
-    if ($dateText!=='' && !$date) reply(422,['success'=>false,'message'=>'A diagnosis date is invalid. Use YYYY-MM-DD.']);
+foreach ($rows($x['clinical_diagnoses'] ?? []) as $row) {
+    $diagnosis = trim($row['diagnosis'] ?? '');
+    if ($diagnosis === '') continue;
+    $date = $validClinicalDate($row['date'] ?? '');
     $s=$pdo->prepare('INSERT INTO patient_diagnoses (patient_id,diagnosis,prognosis,diagnosed_by,diagnosis_date,status) VALUES (?,?,?,?,?,"Active")');
-    $s->execute([$id,mb_substr($diagnosis,0,255),$notes?:null,(int)$_SESSION['staff_id'],$date ? $date.' 00:00:00' : date('Y-m-d H:i:s')]);
+    $s->execute([$id,mb_substr($diagnosis,0,255),trim($row['notes'] ?? '') ?: null,(int)$_SESSION['staff_id'],$date ? $date.' 00:00:00' : date('Y-m-d H:i:s')]);
 }
-foreach ($lineList($x['clinical_labs'] ?? '') as $line) {
-    [$test,$result,$range,$remarks,$dateText] = array_pad($splitLine($line),5,'');
-    if ($test==='') continue;
-    $date=$validClinicalDate($dateText);
-    if ($dateText!=='' && !$date) reply(422,['success'=>false,'message'=>'A laboratory result date is invalid. Use YYYY-MM-DD.']);
+foreach ($rows($x['clinical_labs'] ?? []) as $row) {
+    $test = trim($row['test'] ?? '');
+    if ($test === '') continue;
+    $date = $validClinicalDate($row['date'] ?? '');
     $s=$pdo->prepare('INSERT INTO laboratory_results (patient_id,test_name,result,reference_range,remarks,performed_by,test_date) VALUES (?,?,?,?,?,?,?)');
-    $s->execute([$id,mb_substr($test,0,150),$result?:null,$range?:null,$remarks?:null,(int)$_SESSION['staff_id'],$date ? $date.' 00:00:00' : null]);
+    $s->execute([$id,mb_substr($test,0,150),trim($row['result'] ?? '') ?: null,trim($row['reference_range'] ?? '') ?: null,trim($row['remarks'] ?? '') ?: null,(int)$_SESSION['staff_id'],$date ? $date.' 00:00:00' : null]);
 }
 
 $check=$pdo->prepare('SELECT patient_id FROM patients WHERE patient_id=?');$check->execute([$id]);if(!$check->fetch())reply(404,['success'=>false,'message'=>'Patient not found.']);
@@ -104,4 +115,4 @@ $notify->execute([$id, $notificationTitle, $notificationMessage, (int)$_SESSION[
 $pdo->commit();
 $log=$pdo->prepare('INSERT INTO activity_logs (staff_id,activity_type,description) VALUES (?,?,?)');$log->execute([(int)$_SESSION['staff_id'],'Patient Updated','Updated patient record ID '.$id]);
 reply(200,['success'=>true,'message'=>'Patient updated.']);
-}catch(PDOException $e){error_log('MediQR patient update failed: '.$e->getMessage());reply(500,['success'=>false,'message'=>'Unable to update the patient.']);}
+}catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();error_log('MediQR patient update failed: '.$e->getMessage());reply(500,['success'=>false,'message'=>'Unable to update the patient.']);}
