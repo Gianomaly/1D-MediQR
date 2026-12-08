@@ -442,3 +442,42 @@ body {
     .alert-heading { display: block; }
     .alert-labels { margin-top: 7px; }
 }
+
+
+/* Keep patient identity details separate from the change summary */
+.alert-desc {
+    margin: 2px 0 10px;
+    line-height: 1.65;
+    white-space: normal;
+}
+.alert-desc br + br { display: block; content: ""; margin-top: 5px; }
+.alert-patient-details {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    margin: 9px 0 8px;
+}
+.alert-patient, .alert-hospital-id {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    width: fit-content;
+    max-width: 100%;
+    padding: 6px 9px;
+    margin: 0;
+    border-radius: 8px;
+    font-size: 10px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+.alert-patient {
+    color: #334155;
+    background: #f1f5f9;
+}
+.alert-hospital-id {
+    color: #1e40af;
+    background: #eff6ff;
+    border: 1px solid #dbeafe;
+}
+.alert-time { margin-top: 5px; }
