@@ -41,7 +41,10 @@ $adminUnreadCount = (int)$unreadQuery->fetchColumn();
 <link rel="stylesheet" href="admin.css?v=clinical1">
 <script src="https://kit.fontawesome.com/464eb7faeb.js" crossorigin="anonymous"></script>
 <style>
-.audit-page{max-width:1200px!important;gap:20px!important}
+.admin-app-container{height:100vh;min-height:0;overflow:hidden}
+.main-content{min-width:0;min-height:0;height:100vh;overflow:hidden}
+.workspace{min-width:0;min-height:0;height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+.audit-page{width:100%;max-width:1200px!important;gap:20px!important;padding-bottom:32px}
 .audit-header{display:flex;justify-content:space-between;align-items:center;gap:18px}
 .audit-header h1{font-size:24px;margin-bottom:5px;color:#111827}
 .audit-header p{font-size:13px;color:#6b7280}
