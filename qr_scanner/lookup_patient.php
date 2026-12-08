@@ -22,7 +22,21 @@ if ($staffId < 1) {
     respond(401, ['success' => false, 'message' => 'Please log in to scan patient QR codes.']);
 }
 
-$allowedRoles = ['Administrator', 'Doctor', 'Nurse', 'Medical Technologist'];
+$allowedRoles = [
+    'Administrator',
+    'Doctor',
+    'Nurse',
+    'Medical Technologist',
+    'Midwife',
+    'Dentist',
+    'Radiologic Technologist',
+    'Pharmacist',
+    'Physical Therapist',
+    'Respiratory Therapist',
+    'Nursing Assistant',
+    'Medical Records Officer'
+];
+
 if (!in_array($role, $allowedRoles, true)) {
     respond(403, ['success' => false, 'message' => 'Your account is not authorized to access patient records.']);
 }
