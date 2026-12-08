@@ -141,6 +141,23 @@ $endRecord = min($currentPage * $perPage, $totalLogs);
 .audit-actor span{display:block;color:#8a94a3;font-size:10px;margin-top:4px}
 .audit-description{max-width:520px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
 .audit-date{white-space:nowrap;color:#64748b;font-size:11px}
+.audit-view-btn{border:0;border-radius:7px;padding:8px 10px;background:#eff6ff;color:#1d4ed8;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
+.audit-view-btn:hover{background:#dbeafe}
+.audit-modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:9999}
+.audit-modal.open{display:flex}
+.audit-modal-card{width:min(560px,100%);max-height:85vh;overflow:auto;background:#fff;border-radius:16px;box-shadow:0 24px 70px rgba(15,23,42,.25)}
+.audit-modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid #e5e7eb}
+.audit-modal-head h2{font-size:17px;color:#172b4d;margin:0}
+.audit-modal-close{width:34px;height:34px;border:0;border-radius:8px;background:#f1f5f9;color:#475569;cursor:pointer;font-size:16px}
+.audit-modal-body{padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.audit-detail{min-width:0}
+.audit-detail.full{grid-column:1/-1}
+.audit-detail label{display:block;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#94a3b8;margin-bottom:6px}
+.audit-detail div{font-size:13px;color:#334155;overflow-wrap:anywhere;line-height:1.5}
+.audit-detail .description{white-space:pre-wrap;background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;padding:12px}
+.audit-modal-foot{padding:0 20px 18px;color:#94a3b8;font-size:10px}
+@media(max-width:520px){.audit-modal-body{grid-template-columns:1fr}.audit-detail.full{grid-column:auto}}
+
 .audit-empty{text-align:center;background:#fff;border:1px dashed #cbd5e1;border-radius:14px;padding:48px 20px;color:#64748b;font-size:13px}
 .audit-empty i{font-size:28px;color:#94a3b8;margin-bottom:12px}
 .audit-notice{padding:12px 15px;border-radius:10px;background:#eff6ff;color:#1d4ed8;font-size:13px}
@@ -201,18 +218,20 @@ $endRecord = min($currentPage * $perPage, $totalLogs);
         <div class="audit-empty"><i class="fa-regular fa-folder-open"></i><p>No activity has been recorded yet.</p></div>
     <?php else:?>
         <table class="audit-table">
-            <thead><tr><th>Activity</th><th>Performed by</th><th>Description</th><th>Date &amp; time</th></tr></thead>
+            <thead><tr><th>Activity</th><th>Performed by</th><th>Description</th><th>Date &amp; time</th><th>Details</th></tr></thead>
             <tbody id="auditRows">
             <?php foreach($logs as $log):
                 $fullName=trim(($log['first_name']??'').' '.($log['middle_name']??'').' '.($log['last_name']??''));
                 $actor=$fullName!==''?$fullName:($log['username']??'System');
                 $searchText=strtolower($actor.' '.($log['employee_id']??'').' '.($log['activity_type']??'').' '.($log['description']??''));
+                $username=$log['username']??'Not available';
             ?>
                 <tr class="audit-row" data-search="<?=audit_h($searchText)?>">
                     <td><span class="audit-type"><?=audit_h($log['activity_type']??'Activity')?></span></td>
                     <td class="audit-actor"><strong><?=audit_h($actor)?></strong><span><?=audit_h($log['employee_id']??'System / automated')?></span></td>
                     <td><div class="audit-description"><?=audit_h($log['description']??'No description provided.')?></div></td>
                     <td class="audit-date"><?=audit_h($log['created_at']??'')?></td>
+                    <td><button type="button" class="audit-view-btn" data-id="<?= (int)$log['activity_id'] ?>" data-staff-id="<?= (int)($log['staff_id']??0) ?>" data-activity="<?=audit_h($log['activity_type']??'Activity')?>" data-actor="<?=audit_h($actor)?>" data-employee="<?=audit_h($log['employee_id']??'Not available')?>" data-username="<?=audit_h($username)?>" data-description="<?=audit_h($log['description']??'No description provided.')?>" data-date="<?=audit_h($log['created_at']??'')?>"><i class="fa-regular fa-eye"></i> View</button></td>
                 </tr>
             <?php endforeach;?>
             </tbody>
@@ -256,7 +275,49 @@ $endRecord = min($currentPage * $perPage, $totalLogs);
 </div>
 </main>
 </div>
+<div class="audit-modal" id="auditDetailModal" role="dialog" aria-modal="true" aria-labelledby="auditModalTitle">
+    <div class="audit-modal-card">
+        <div class="audit-modal-head"><h2 id="auditModalTitle">Activity Details</h2><button type="button" class="audit-modal-close" id="closeAuditModal" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div>
+        <div class="audit-modal-body">
+            <div class="audit-detail"><label>Activity ID</label><div id="detailId"></div></div>
+            <div class="audit-detail"><label>Activity type</label><div id="detailActivity"></div></div>
+            <div class="audit-detail"><label>Staff member</label><div id="detailActor"></div></div>
+            <div class="audit-detail"><label>Employee ID</label><div id="detailEmployee"></div></div>
+            <div class="audit-detail"><label>Username</label><div id="detailUsername"></div></div>
+            <div class="audit-detail"><label>Staff account ID</label><div id="detailStaffId"></div></div>
+            <div class="audit-detail full"><label>Date and time</label><div id="detailDate"></div></div>
+            <div class="audit-detail full"><label>Full description</label><div class="description" id="detailDescription"></div></div>
+        </div>
+        <div class="audit-modal-foot">Audit information is read-only. Activity records cannot be edited from this page.</div>
+    </div>
+</div>
 <script>
+const auditModal=document.getElementById('auditDetailModal');
+const closeAuditModal=()=>{auditModal?.classList.remove('open');};
+document.querySelectorAll('.audit-view-btn').forEach(button=>{
+    button.addEventListener('click',()=>{
+        const fields={
+            detailId:button.dataset.id,
+            detailActivity:button.dataset.activity,
+            detailActor:button.dataset.actor,
+            detailEmployee:button.dataset.employee,
+            detailUsername:button.dataset.username,
+            detailStaffId:button.dataset.staffId==='0'?'System / not assigned':button.dataset.staffId,
+            detailDate:button.dataset.date,
+            detailDescription:button.dataset.description
+        };
+        Object.entries(fields).forEach(([id,value])=>{
+            const element=document.getElementById(id);
+            if(element) element.textContent=value||'Not available';
+        });
+        auditModal?.classList.add('open');
+        document.getElementById('closeAuditModal')?.focus();
+    });
+});
+document.getElementById('closeAuditModal')?.addEventListener('click',closeAuditModal);
+auditModal?.addEventListener('click',event=>{if(event.target===auditModal)closeAuditModal();});
+document.addEventListener('keydown',event=>{if(event.key==='Escape')closeAuditModal();});
+
 const auditSearch=document.getElementById('auditSearch');
 if(auditSearch){auditSearch.addEventListener('input',()=>{const term=auditSearch.value.trim().toLowerCase();let shown=0;document.querySelectorAll('.audit-row').forEach(row=>{const match=row.dataset.search.includes(term);row.hidden=!match;if(match)shown++;});const empty=document.getElementById('auditNoMatch');if(empty)empty.hidden=shown!==0;});}
 </script>
