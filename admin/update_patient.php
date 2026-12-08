@@ -304,8 +304,24 @@ try {
         $notify->execute([$id, $notificationTitle, $notificationMessage, $urgency]);
     }
 
+    // Record which fields/clinical sections changed, but not the values of sensitive clinical data.
+    $auditChanges = [];
+    foreach ($changes as $change) {
+        if (preg_match('/^(Added|Updated|Removed) (allergy|medication|medical history|diagnosis|laboratory test):/i', $change, $match)) {
+            $auditChanges[] = ucfirst(strtolower($match[1])) . ' ' . strtolower($match[2]) . ' record';
+        } else {
+            $label = trim(explode(':', $change, 2)[0]);
+            if ($label !== '') $auditChanges[] = $label;
+        }
+    }
+    $auditChanges = array_values(array_unique($auditChanges));
+    $auditDescription = 'Updated patient record. Patient: ' . $patientFullName
+        . '; Hospital ID: ' . $hospitalId
+        . '; changes detected: ' . count($changes);
+    if ($auditChanges) $auditDescription .= '; changed fields/sections: ' . implode(', ', array_slice($auditChanges, 0, 20));
+    if (count($auditChanges) > 20) $auditDescription .= '; plus ' . (count($auditChanges) - 20) . ' more';
     $log = $pdo->prepare('INSERT INTO activity_logs (staff_id, activity_type, description) VALUES (?, ?, ?)');
-    $log->execute([$staffId, 'Patient Updated', 'Updated patient record ID ' . $id . '; changes detected: ' . count($changes)]);
+    $log->execute([$staffId, 'Patient Updated', $auditDescription]);
 
     $pdo->commit();
     reply(200, ['success'=>true, 'message'=> $changes ? 'Patient updated successfully.' : 'No changes were detected.']);
