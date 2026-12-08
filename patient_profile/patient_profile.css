@@ -1,8 +1,8 @@
 *{box-sizing:border-box}
-body{margin:0;padding:16px;background:#f8fafc;font-family:Arial,sans-serif;display:flex;justify-content:center;align-items:flex-start;color:#1a2530}
-.phone-container{width:100%;max-width:410px;min-height:844px;background:#fff;border-radius:36px;box-shadow:0 20px 40px rgba(0,0,0,.1);overflow:hidden}
-.screen{min-height:100vh;position:relative;background:#fff;display:flex;flex-direction:column}
-.profile-main{flex:1;padding:18px 16px 94px;overflow-y:auto}
+body{margin:0;padding:16px;background:#f8fafc;font-family:Arial,sans-serif;display:flex;justify-content:center;align-items:flex-start;color:#1a2530;min-height:100vh}
+.phone-container{width:100%;max-width:410px;height:844px;min-height:844px;background:#fff;border-radius:36px;box-shadow:0 20px 40px rgba(0,0,0,.1);overflow:hidden;position:relative;display:flex;flex-direction:column}
+.screen{height:844px;min-height:0;position:relative;background:#fff;display:flex;flex-direction:column;flex:1}
+.profile-main{flex:1;min-height:0;padding:18px 16px 84px;overflow-y:auto}
 .topbar{display:flex;align-items:center;gap:13px;margin-bottom:20px}
 .back-button,.top-icon{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;background:#f0f5fc;color:#1e62d0;text-decoration:none;flex-shrink:0}
 .topbar h1{font-size:21px;margin:3px 0 0}.eyebrow{font-size:10px;font-weight:700;letter-spacing:1px;color:#8c9ba5;margin:0}
@@ -112,4 +112,4 @@ body{margin:0;padding:16px;background:#f8fafc;font-family:Arial,sans-serif;displ
     z-index: 2;
 }
 
-@media(max-width:450px){body{padding:0}.phone-container{border-radius:0;box-shadow:none}.screen{min-height:100vh}.profile-main{padding-top:16px}}
+@media(max-width:450px){body{padding:0;min-height:100vh}.phone-container{height:100vh;height:100dvh;min-height:100vh;border-radius:0;box-shadow:none}.screen{height:100%;min-height:0}.profile-main{padding-top:16px}}
