@@ -45,6 +45,6 @@ if ($staff['role_name'] === 'Administrator') {
     header('Location: /admin/admin.php');
 } else {
     // Staff dashboards will be connected after the administrator workflow.
-    header('Location: /dashboard/dashboard.html');
+    header('Location: /dashboard/dashboard.php');
 }
 exit;
