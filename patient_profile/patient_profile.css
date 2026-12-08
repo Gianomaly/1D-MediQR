@@ -234,6 +234,8 @@ body {
 }
 
 .menu-card {
+    text-decoration: none;
+    color: inherit;
     background: #f9fafb;
     border: 1px solid #f3f4f6;
     border-radius: 14px;
