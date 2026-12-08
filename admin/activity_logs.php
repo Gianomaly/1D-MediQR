@@ -10,6 +10,9 @@ function audit_h($value): string {
 $logs = [];
 $totalLogs = 0;
 $pageError = '';
+$perPage = 50;
+$currentPage = max(1, (int)($_GET['page'] ?? 1));
+$totalPages = 1;
 $activityFilter = trim((string)($_GET['activity'] ?? ''));
 $staffFilter = filter_var($_GET['staff'] ?? '', FILTER_VALIDATE_INT);
 $dateFrom = trim((string)($_GET['from'] ?? ''));
@@ -56,6 +59,9 @@ try {
     $count = $pdo->prepare("SELECT COUNT(*) FROM activity_logs al {$whereSql}");
     $count->execute($params);
     $totalLogs = (int)$count->fetchColumn();
+    $totalPages = max(1, (int)ceil($totalLogs / $perPage));
+    $currentPage = min($currentPage, $totalPages);
+    $offset = ($currentPage - 1) * $perPage;
 
     $query = $pdo->prepare("
         SELECT al.activity_id, al.staff_id, al.activity_type, al.description, al.created_at,
@@ -66,7 +72,7 @@ try {
         LEFT JOIN staff_details sd ON sd.staff_id = al.staff_id
         {$whereSql}
         ORDER BY al.created_at DESC, al.activity_id DESC
-        LIMIT 200
+        LIMIT {$perPage} OFFSET {$offset}
     ");
     $query->execute($params);
     $logs = $query->fetchAll(PDO::FETCH_ASSOC);
@@ -78,6 +84,14 @@ try {
 $unreadQuery = $pdo->prepare('SELECT COUNT(*) FROM notifications WHERE staff_id = ? AND is_read = 0');
 $unreadQuery->execute([(int)$_SESSION['staff_id']]);
 $adminUnreadCount = (int)$unreadQuery->fetchColumn();
+$paginationParams = array_filter([
+    'activity' => $activityFilter,
+    'staff' => $staffFilter,
+    'from' => $dateFrom,
+    'to' => $dateTo
+], static fn($value) => $value !== '' && $value !== null);
+$startRecord = $totalLogs > 0 ? (($currentPage - 1) * $perPage) + 1 : 0;
+$endRecord = min($currentPage * $perPage, $totalLogs);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -109,6 +123,14 @@ $adminUnreadCount = (int)$unreadQuery->fetchColumn();
 .audit-search{width:min(360px,100%);border:1px solid #dbe2ea;border-radius:8px;padding:10px 12px;font-size:13px;outline:none}
 .audit-search:focus{border-color:#93c5fd;box-shadow:0 0 0 3px #dbeafe}
 .audit-meta{font-size:11px;color:#6b7280}
+.audit-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:13px 16px}
+.audit-page-links{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.audit-page-links a,.audit-page-links span{min-width:34px;height:34px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;font-size:12px;font-weight:700;text-decoration:none}
+.audit-page-links a{background:#f1f5f9;color:#334155}
+.audit-page-links a:hover{background:#dbeafe;color:#1d4ed8}
+.audit-page-links .current{background:#174b7a;color:#fff}
+.audit-page-links .disabled{background:#f8fafc;color:#cbd5e1}
+
 .audit-table-wrap{background:#fff;border:1px solid #e5e7eb;border-radius:14px;overflow:auto}
 .audit-table{width:100%;border-collapse:collapse;min-width:780px}
 .audit-table th{text-align:left;background:#f9fafb;color:#6b7280;font-size:10px;text-transform:uppercase;letter-spacing:.05em;padding:13px 15px;border-bottom:1px solid #e5e7eb}
@@ -172,7 +194,7 @@ $adminUnreadCount = (int)$unreadQuery->fetchColumn();
     </form>
     <div class="audit-toolbar">
         <input type="search" id="auditSearch" class="audit-search" placeholder="Search displayed records..." aria-label="Search activity logs">
-        <span class="audit-meta">Showing <?=count($logs)?> of <?=number_format($totalLogs)?> matching records (maximum 200)</span>
+        <span class="audit-meta">Showing <?=number_format($startRecord)?>–<?=number_format($endRecord)?> of <?=number_format($totalLogs)?> matching records</span>
     </div>
     <div class="audit-table-wrap">
     <?php if(!$logs):?>
@@ -198,6 +220,38 @@ $adminUnreadCount = (int)$unreadQuery->fetchColumn();
         <div class="audit-empty" id="auditNoMatch" hidden>No matching activity logs found.</div>
     <?php endif;?>
     </div>
+    <?php if($totalPages > 1): ?>
+    <nav class="audit-pagination" aria-label="Activity log pages">
+        <span class="audit-meta">Page <?=number_format($currentPage)?> of <?=number_format($totalPages)?></span>
+        <div class="audit-page-links">
+            <?php if($currentPage > 1): ?>
+                <a href="?<?=audit_h(http_build_query($paginationParams + ['page' => 1]))?>" aria-label="First page"><i class="fa-solid fa-angles-left"></i></a>
+                <a href="?<?=audit_h(http_build_query($paginationParams + ['page' => $currentPage - 1]))?>" aria-label="Previous page"><i class="fa-solid fa-angle-left"></i></a>
+            <?php else: ?>
+                <span class="disabled"><i class="fa-solid fa-angles-left"></i></span>
+                <span class="disabled"><i class="fa-solid fa-angle-left"></i></span>
+            <?php endif; ?>
+            <?php
+                $windowStart = max(1, $currentPage - 2);
+                $windowEnd = min($totalPages, $currentPage + 2);
+                for ($pageNumber = $windowStart; $pageNumber <= $windowEnd; $pageNumber++):
+            ?>
+                <?php if($pageNumber === $currentPage): ?>
+                    <span class="current" aria-current="page"><?=$pageNumber?></span>
+                <?php else: ?>
+                    <a href="?<?=audit_h(http_build_query($paginationParams + ['page' => $pageNumber]))?>"><?=$pageNumber?></a>
+                <?php endif; ?>
+            <?php endfor; ?>
+            <?php if($currentPage < $totalPages): ?>
+                <a href="?<?=audit_h(http_build_query($paginationParams + ['page' => $currentPage + 1]))?>" aria-label="Next page"><i class="fa-solid fa-angle-right"></i></a>
+                <a href="?<?=audit_h(http_build_query($paginationParams + ['page' => $totalPages]))?>" aria-label="Last page"><i class="fa-solid fa-angles-right"></i></a>
+            <?php else: ?>
+                <span class="disabled"><i class="fa-solid fa-angle-right"></i></span>
+                <span class="disabled"><i class="fa-solid fa-angles-right"></i></span>
+            <?php endif; ?>
+        </div>
+    </nav>
+    <?php endif; ?>
 </section>
 </div>
 </main>
