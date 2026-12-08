@@ -11,6 +11,18 @@ function respond(int $status, array $data): void {
     exit;
 }
 
+function recordQrAudit(PDO $pdo, int $staffId, string $description): void {
+    try {
+        $audit = $pdo->prepare(
+            "INSERT INTO activity_logs (staff_id, activity_type, description)
+             VALUES (?, 'QR Scan Denied', ?)"
+        );
+        $audit->execute([$staffId, $description]);
+    } catch (Throwable $error) {
+        error_log('MediQR denied QR activity log error: ' . $error->getMessage());
+    }
+}
+
 function notifyAdministrators(PDO $pdo, ?int $patientId, string $message): void {
     try {
         $stmt = $pdo->prepare("
@@ -70,6 +82,7 @@ if (!preg_match('/^MEDIQR:([a-f0-9]{64})$/i', $payload, $matches)) {
     } catch (PDOException $e) {
         error_log('MediQR invalid QR access log failed: ' . $e->getMessage());
     }
+    recordQrAudit($pdo, $staffId, 'A QR scan was denied because the submitted code was not in the valid MediQR format.');
     $staffLabel = trim((string)($_SESSION['staff_name'] ?? $_SESSION['username'] ?? 'Unknown staff'));
     notifyAdministrators($pdo, null, 'Staff member: ' . $staffLabel . ' (' . $role . '). Reason: submitted QR data was not in the valid MediQR format.');
     respond(422, ['success' => false, 'message' => 'This is not a valid MediQR patient code.']);
@@ -108,6 +121,11 @@ try {
             ? 'QR token was not found or is no longer active.'
             : 'QR code belongs to an archived patient record.';
         $patientLabel = $patient ? ' Hospital ID: ' . (string)$patient['hospital_id'] . '.' : '';
+        recordQrAudit(
+            $pdo,
+            $staffId,
+            'A QR scan was denied because the token was not found, revoked, or belonged to an archived patient.'
+        );
         notifyAdministrators(
             $pdo,
             $patientId,
