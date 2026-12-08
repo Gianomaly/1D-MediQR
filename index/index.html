@@ -22,6 +22,7 @@
         <main class="auth-form-section">
             <h2 id="Greeting">Welcome Back</h2>
             <p id="logintext">Sign in to securely access patient information.</p>
+            <p id="login-error" role="alert" style="color:#b42318; display:none;">Invalid credentials or your account is not active. Please try again.</p>
         
             <form id="login-form" action="../login.php" method="POST">
                 
@@ -67,5 +68,8 @@
 
     </div>
 
+<script>
+if (new URLSearchParams(location.search).has("error")) document.getElementById("login-error").style.display = "block";
+</script>
 </body>
 </html>
