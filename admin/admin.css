@@ -363,3 +363,20 @@ body.patient-profile-page {
     overflow-x: hidden;
     overflow-y: auto;
 }
+
+
+/* Structured clinical record fields */
+.clinical-intro{color:#718096;font-size:13px;line-height:1.5;margin-top:-6px}
+.clinical-section{background:#f8fafc;border:1px solid #e5eaf0;border-radius:12px;padding:16px;margin-top:8px}
+.clinical-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.clinical-section-heading h4{font-size:14px;color:#26384a}
+.add-record,.remove-record{border:0;border-radius:8px;padding:8px 11px;font-weight:600;cursor:pointer;font-size:12px}
+.add-record{background:#e7f1ff;color:#1769aa}
+.clinical-record-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px;align-items:end;background:#fff;border:1px solid #e4eaf0;border-radius:10px;padding:12px;margin-top:9px}
+.clinical-input{display:flex;flex-direction:column;gap:5px;min-width:0}
+.clinical-input span{font-size:11px;font-weight:600;color:#64748b}
+.clinical-input input,.clinical-input select{width:100%;min-width:0;padding:9px 10px;border:1px solid #d8e0e9;border-radius:8px;background:#fff;font:inherit;font-size:13px}
+.clinical-input input:focus,.clinical-input select:focus{outline:2px solid #bfdbfe;border-color:#3b82f6}
+.remove-record{background:#fff0f0;color:#b42318}
+@media(max-width:800px){.clinical-record-row{grid-template-columns:repeat(2,minmax(0,1fr))}.remove-record{justify-self:start}}
+@media(max-width:520px){.clinical-record-row{grid-template-columns:1fr}.clinical-section-heading{align-items:flex-start;flex-direction:column}}
