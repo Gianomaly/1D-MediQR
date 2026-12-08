@@ -89,7 +89,7 @@ $severityClasses = [
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MediQR - Alerts</title>
-    <link rel="stylesheet" href="alerts.css?v=4">
+    <link rel="stylesheet" href="alerts.css?v=5">
     <script src="https://kit.fontawesome.com/464eb7faeb.js" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -162,7 +162,16 @@ $severityClasses = [
                                     <?php endif; ?>
                                 </div>
                             <?php endif; ?>
-                            <span class="alert-time"><?= e(timeAgo($notification['created_at'])) ?></span>
+                            <div class="alert-footer">
+                                <span class="alert-time"><?= e(timeAgo($notification['created_at'])) ?></span>
+                                <form class="delete-alert-form" action="delete_notification.php" method="POST" onsubmit="return confirm('Delete this notification? This action cannot be undone.');">
+                                    <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                                    <input type="hidden" name="notification_id" value="<?= (int) $notification['notification_id'] ?>">
+                                    <button type="submit" class="delete-alert-btn" aria-label="Delete notification" title="Delete notification">
+                                        <i class="fa-regular fa-trash-can"></i><span>Delete</span>
+                                    </button>
+                                </form>
+                            </div>
                             <?php if (!empty($notification['patient_id']) && $patientName !== ''): ?>
                                 <a class="alert-patient-link" href="../patient_profile/patient_profile.php?id=<?= (int) $notification['patient_id'] ?>">View patient record</a>
                             <?php endif; ?>
