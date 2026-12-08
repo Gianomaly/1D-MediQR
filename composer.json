@@ -1,0 +1,10 @@
+{
+    "require": {
+        "web-auth/webauthn-lib": "^5.3.18"
+    },
+    "config": {
+        "platform": {
+            "php": "8.3.0"
+        }
+    }
+}
