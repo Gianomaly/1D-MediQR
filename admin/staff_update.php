@@ -100,12 +100,17 @@ try {
         }
 
         // Notify every active Administrator, including the administrator who made the change.
-        $adminRecipients = $pdo->query("
+        $adminRecipients = [$currentAdminId];
+        $activeAdminIds = $pdo->query("
             SELECT sa.staff_id
             FROM staff_accounts sa
             INNER JOIN staff_roles sr ON sr.role_id = sa.role_id
             WHERE sa.account_status = 'Active' AND sr.role_name = 'Administrator'
         ")->fetchAll(PDO::FETCH_COLUMN);
+        $adminRecipients = array_values(array_unique(array_merge(
+            $adminRecipients,
+            array_map('intval', $activeAdminIds)
+        )));
         $adminNotice = $pdo->prepare("
             INSERT INTO notifications (staff_id, patient_id, title, message, category, severity)
             VALUES (?, NULL, ?, ?, 'Account', ?)
@@ -163,12 +168,17 @@ try {
         }
 
         // Notify every active Administrator about account access changes.
-        $adminRecipients = $pdo->query("
+        $adminRecipients = [$currentAdminId];
+        $activeAdminIds = $pdo->query("
             SELECT sa.staff_id
             FROM staff_accounts sa
             INNER JOIN staff_roles sr ON sr.role_id = sa.role_id
             WHERE sa.account_status = 'Active' AND sr.role_name = 'Administrator'
         ")->fetchAll(PDO::FETCH_COLUMN);
+        $adminRecipients = array_values(array_unique(array_merge(
+            $adminRecipients,
+            array_map('intval', $activeAdminIds)
+        )));
         $adminNotice = $pdo->prepare("
             INSERT INTO notifications (staff_id, patient_id, title, message, category, severity)
             VALUES (?, NULL, ?, ?, 'Account', ?)
