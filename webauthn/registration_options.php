@@ -110,6 +110,7 @@ try {
         'staff_id' => $staffId,
         'challenge' => base64_encode($challenge),
         'user_handle' => $userHandleHex,
+        'options_json' => $optionsJson,
         'expires_at' => time() + MEDIQR_WEBAUTHN_CHALLENGE_TTL,
     ];
 
