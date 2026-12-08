@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded', () => {
         function addClinicalSection(title, iconClass, rows, renderRow) {
             const section = document.createElement('details');
             section.className = 'clinical-section';
-            section.open = false;
+            section.open = true;
 
             const summary = document.createElement('summary');
             const titleWrap = document.createElement('span');
