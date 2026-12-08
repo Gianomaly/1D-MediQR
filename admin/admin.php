@@ -35,6 +35,9 @@ if (empty($_SESSION['csrf_token'])) {
             <a href="#add" class="menu-item" data-view="add">
                 <i class="fa-solid fa-user-plus"></i><span>Add Patient</span>
             </a>
+            <a href="staff_management.php" class="menu-item">
+                <i class="fa-solid fa-user-shield"></i><span>Staff Management</span>
+            </a>
         </nav>
 
         <div class="sidebar-footer">
