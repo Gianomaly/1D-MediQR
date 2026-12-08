@@ -89,7 +89,7 @@ $severityClasses = [
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MediQR - Alerts</title>
-    <link rel="stylesheet" href="alerts.css?v=3">
+    <link rel="stylesheet" href="alerts.css?v=4">
     <script src="https://kit.fontawesome.com/464eb7faeb.js" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -133,6 +133,8 @@ $severityClasses = [
                     $icon = $categoryIcons[$category] ?? 'fa-bell';
                     $isUnread = !(int) $notification['is_read'];
                     $patientName = trim(($notification['patient_first_name'] ?? '') . ' ' . ($notification['patient_last_name'] ?? ''));
+                    $displayMessage = str_replace('\\n', "\n", (string) $notification['message']);
+                    $displayMessage = preg_replace('/; (?=[A-Z])/', "\n• ", $displayMessage);
                 ?>
                     <article class="alert-card <?= $isUnread ? 'unread' : '' ?> <?= $severity === 'Critical' ? 'critical' : '' ?>"
                              data-category="<?= e($category) ?>"
@@ -151,9 +153,14 @@ $severityClasses = [
                                     <span class="severity-badge severity-<?= e(strtolower($severity)) ?>" aria-label="Urgency: <?= e($severity) ?>"><?= e(strtoupper($severity)) ?></span>
                                 </div>
                             </div>
-                            <p class="alert-desc"><?= e($notification['message']) ?></p>
+                            <p class="alert-desc"><?= nl2br(e($displayMessage)) ?></p>
                             <?php if ($patientName !== ''): ?>
-                                <span class="alert-patient"><i class="fa-solid fa-user"></i> <?= e($patientName) ?> · <?= e($notification['hospital_id']) ?></span>
+                                <div class="alert-patient-details">
+                                    <span class="alert-patient"><i class="fa-solid fa-user"></i> <?= e($patientName) ?></span>
+                                    <?php if (!empty($notification['hospital_id'])): ?>
+                                        <span class="alert-hospital-id"><i class="fa-solid fa-id-card"></i> Hospital ID: <?= e($notification['hospital_id']) ?></span>
+                                    <?php endif; ?>
+                                </div>
                             <?php endif; ?>
                             <span class="alert-time"><?= e(timeAgo($notification['created_at'])) ?></span>
                             <?php if (!empty($notification['patient_id']) && $patientName !== ''): ?>
