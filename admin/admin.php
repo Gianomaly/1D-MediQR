@@ -48,6 +48,9 @@ if (empty($_SESSION['csrf_token'])) {
             <a href="staff_management.php" class="menu-item">
                 <i class="fa-solid fa-user-shield"></i><span>Staff Management</span>
             </a>
+            <a href="activity_logs.php" class="menu-item">
+                <i class="fa-solid fa-clock-rotate-left"></i><span>Activity Logs</span>
+            </a>
         </nav>
 
         <div class="sidebar-footer">
