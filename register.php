@@ -64,6 +64,25 @@ try {
     $insertDetails = $pdo->prepare('INSERT INTO staff_details (staff_id, first_name, last_name) VALUES (?, ?, ?)');
     $insertDetails->execute([$staffId, $firstName, $lastName]);
 
+    // Notify active administrators that a new staff registration needs review.
+    $requestedName = trim($firstName . ' ' . $lastName);
+    $adminNotice = $pdo->prepare("
+        INSERT INTO notifications (staff_id, patient_id, title, message, category, severity)
+        SELECT sa.staff_id, NULL, ?, ?, 'Account', 'Medium'
+        FROM staff_accounts sa
+        INNER JOIN staff_roles sr ON sr.role_id = sa.role_id
+        WHERE sa.account_status = 'Active'
+          AND sr.role_name = 'Administrator'
+    ");
+    $adminNotice->execute([
+        'New staff registration request',
+        "A new staff member has submitted a registration request.\\n\\nName: " . $requestedName .
+        "\\nEmployee ID: " . $employeeId .
+        "\\nUsername: " . $username .
+        "\\nRequested role: " . $roleName .
+        "\\n\\nPlease review this request in Staff Management."
+    ]);
+
     $log = $pdo->prepare("INSERT INTO activity_logs (staff_id, activity_type, description) VALUES (NULL, 'Staff Registration', ?)");
     $log->execute(['A new staff account registration was submitted for review.']);
 
