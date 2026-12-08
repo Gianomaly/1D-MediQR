@@ -6,15 +6,13 @@
   <title>MediQR - Create Account</title>
   <link rel="stylesheet" href="sign-up.css">
   <script src="https://kit.fontawesome.com/464eb7faeb.js" crossorigin="anonymous"></script>
-  <link rel="stylesheet" href="https://cloudflare.com">
 </head>
 <body>
 
   <div class="auth-container">
-    
     <header class="auth-header">
       <div class="logo-image-wrapper">
-        <img src="../logo\logo.png" alt="MediQR Logo" class="brand-logo-img" />
+        <img src="../logo/logo.png" alt="MediQR Logo" class="brand-logo-img" />
       </div>
       <h1 class="brand-name">MediQR</h1>
       <p class="brand-subtitle">SECURE PATIENT INFORMATION SYSTEM</p>
@@ -25,12 +23,11 @@
       <p class="welcome-subtext">Register your staff profile to request system access.</p>
 
       <form class="auth-form">
-        
         <div class="form-group">
           <label for="fullname">FULL NAME</label>
           <div class="input-wrapper">
             <i class="fa-solid fa-user field-icon"></i>
-            <input type="text" id="fullname" placeholder="Enter your full name" required>
+            <input type="text" id="fullname" name="fullname" placeholder="Enter your full name" required>
           </div>
         </div>
 
@@ -38,7 +35,20 @@
           <label for="staffid">USERNAME OR STAFF ID</label>
           <div class="input-wrapper">
             <i class="fa-solid fa-id-card field-icon"></i>
-            <input type="text" id="staffid" placeholder="Enter your staff ID" required>
+            <input type="text" id="staffid" name="staffid" placeholder="Enter your staff ID" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="role">HEALTHCARE ROLE</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-user-doctor field-icon"></i>
+            <select id="role" name="role" required>
+              <option value="" disabled selected>Select your role</option>
+              <option value="Doctor">Doctor</option>
+              <option value="Nurse">Nurse</option>
+              <option value="Medical Technologist">Medical Technologist</option>
+            </select>
           </div>
         </div>
 
@@ -46,7 +56,7 @@
           <label for="password">PASSWORD</label>
           <div class="input-wrapper">
             <i class="fa-solid fa-key field-icon"></i>
-            <input type="password" id="password" placeholder="Create a strong password" required>
+            <input type="password" id="password" name="password" placeholder="Create a strong password" required>
             <i class="fa-solid fa-eye-slash toggle-password-icon"></i>
           </div>
         </div>
@@ -59,7 +69,7 @@
       </div>
 
       <div class="alternative-action">
-        <p>Already have an account? <a href="index.html" class="auth-link">Sign In</a></p>
+        <p>Already have an account? <a href="../index/index.html" class="auth-link">Sign In</a></p>
       </div>
 
       <p class="notice-text">Authorized healthcare personnel only</p>
@@ -69,7 +79,6 @@
       <i class="fa-solid fa-lock security-icon"></i>
       <span class="security-text">Your access is protected and monitored.</span>
     </footer>
-
   </div>
 
 </body>
