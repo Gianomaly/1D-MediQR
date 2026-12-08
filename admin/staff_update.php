@@ -98,6 +98,25 @@ try {
             ");
             $notice->execute([$staffId, 'Your MediQR staff role has been changed from ' . $target['role_name'] . ' to ' . $newRole['role_name'] . '. Please contact an administrator if you believe this is incorrect.']);
         }
+
+        // Notify every active Administrator, including the administrator who made the change.
+        $adminRecipients = $pdo->query("
+            SELECT sa.staff_id
+            FROM staff_accounts sa
+            INNER JOIN staff_roles sr ON sr.role_id = sa.role_id
+            WHERE sa.account_status = 'Active' AND sr.role_name = 'Administrator'
+        ")->fetchAll(PDO::FETCH_COLUMN);
+        $adminNotice = $pdo->prepare("
+            INSERT INTO notifications (staff_id, patient_id, title, message, category, severity)
+            VALUES (?, NULL, ?, ?, 'Account', ?)
+        ");
+        $adminSeverity = $newRole['role_name'] === 'Administrator' ? 'High' : 'Medium';
+        $adminMessage = $adminName . ' changed the role for ' . $targetName
+            . ' (Employee ID: ' . $target['employee_id'] . ', Username: ' . $target['username']
+            . ') from ' . $target['role_name'] . ' to ' . $newRole['role_name'] . '.';
+        foreach ($adminRecipients as $recipientId) {
+            $adminNotice->execute([(int)$recipientId, 'Staff role changed', $adminMessage, $adminSeverity]);
+        }
         $result = 'role_updated';
     } else {
         $newStatus = (string)($_POST['account_status'] ?? '');
@@ -141,6 +160,25 @@ try {
                 VALUES (?, NULL, 'MediQR account reactivated', ?, 'Account', 'Medium')
             ");
             $notice->execute([$staffId, 'Your MediQR account has been reactivated. You may now sign in using your registered credentials.']);
+        }
+
+        // Notify every active Administrator about account access changes.
+        $adminRecipients = $pdo->query("
+            SELECT sa.staff_id
+            FROM staff_accounts sa
+            INNER JOIN staff_roles sr ON sr.role_id = sa.role_id
+            WHERE sa.account_status = 'Active' AND sr.role_name = 'Administrator'
+        ")->fetchAll(PDO::FETCH_COLUMN);
+        $adminNotice = $pdo->prepare("
+            INSERT INTO notifications (staff_id, patient_id, title, message, category, severity)
+            VALUES (?, NULL, ?, ?, 'Account', ?)
+        ");
+        $adminSeverity = $newStatus === 'Active' ? 'Medium' : 'High';
+        $adminMessage = $adminName . ' changed the account status for ' . $targetName
+            . ' (Employee ID: ' . $target['employee_id'] . ', Username: ' . $target['username']
+            . ') from ' . $target['account_status'] . ' to ' . $newStatus . '.';
+        foreach ($adminRecipients as $recipientId) {
+            $adminNotice->execute([(int)$recipientId, 'Staff account status changed', $adminMessage, $adminSeverity]);
         }
         $result = 'status_updated';
     }
