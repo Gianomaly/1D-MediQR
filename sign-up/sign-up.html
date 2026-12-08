@@ -22,20 +22,41 @@
       <h2 class="welcome-heading">Create Account</h2>
       <p class="welcome-subtext">Register your staff profile to request system access.</p>
 
-      <form class="auth-form">
+      <form class="auth-form" action="../register.php" method="POST">
         <div class="form-group">
-          <label for="fullname">FULL NAME</label>
+          <label for="firstname">FIRST NAME</label>
           <div class="input-wrapper">
             <i class="fa-solid fa-user field-icon"></i>
-            <input type="text" id="fullname" name="fullname" placeholder="Enter your full name" required>
+            <input type="text" id="firstname" name="first_name" placeholder="Enter your first name" maxlength="100" required>
           </div>
         </div>
 
         <div class="form-group">
-          <label for="staffid">USERNAME OR STAFF ID</label>
+          <label for="lastname">LAST NAME</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-user field-icon"></i>
+            <input type="text" id="lastname" name="last_name" placeholder="Enter your last name" maxlength="100" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="employeeid">EMPLOYEE / STAFF ID</label>
           <div class="input-wrapper">
             <i class="fa-solid fa-id-card field-icon"></i>
-            <input type="text" id="staffid" name="staffid" placeholder="Enter your staff ID" required>
+            <input type="text" id="employeeid" name="employee_id" placeholder="Enter your official staff ID" maxlength="50" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="username">USERNAME</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-user-tag field-icon"></i>
+            <input type="text" id="username" name="username" placeholder="Choose a username" maxlength="100" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="email">EMAIL ADDRESS</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-envelope field-icon"></i>
+            <input type="email" id="email" name="email" placeholder="Enter your email address" maxlength="150" required>
           </div>
         </div>
 
@@ -57,7 +78,7 @@
           <label for="password">PASSWORD</label>
           <div class="input-wrapper">
             <i class="fa-solid fa-key field-icon"></i>
-            <input type="password" id="password" name="password" placeholder="Create a strong password" required>
+            <input type="password" id="password" name="password" placeholder="Create a strong password (at least 8 characters)" minlength="8" required>
             <i class="fa-solid fa-eye-slash toggle-password-icon"></i>
           </div>
         </div>
