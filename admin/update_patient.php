@@ -94,9 +94,25 @@ try {
     $duplicate->execute([$hospitalId, $id]);
     if ($duplicate->fetch()) reply(409, ['success'=>false, 'message'=>'That Hospital ID belongs to another patient.']);
 
-    $existing = $pdo->prepare('SELECT patient_id FROM patients WHERE patient_id=? LIMIT 1');
+    $existing = $pdo->prepare('SELECT * FROM patients WHERE patient_id=? LIMIT 1');
     $existing->execute([$id]);
-    if (!$existing->fetch()) reply(404, ['success'=>false, 'message'=>'Patient not found.']);
+    $oldPatient = $existing->fetch(PDO::FETCH_ASSOC);
+    if (!$oldPatient) reply(404, ['success'=>false, 'message'=>'Patient not found.']);
+
+    // Capture existing clinical records before the replacement operation.
+    $clinicalTables = [
+        'allergies' => 'patient_allergies',
+        'medications' => 'patient_medications',
+        'history' => 'medical_history',
+        'diagnoses' => 'patient_diagnoses',
+        'labs' => 'laboratory_results'
+    ];
+    $oldClinical = [];
+    foreach ($clinicalTables as $key => $table) {
+        $stmt = $pdo->prepare("SELECT * FROM {$table} WHERE patient_id=?");
+        $stmt->execute([$id]);
+        $oldClinical[$key] = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 
     $pdo->beginTransaction();
 
@@ -160,12 +176,94 @@ try {
         ]);
     }
 
+    // Build a concise, field-level change preview from the saved-before snapshot and submitted form.
+    $changes = [];
+    $patientFields = [
+        'hospital_id' => ['Hospital ID', $hospitalId],
+        'first_name' => ['First name', $firstName],
+        'middle_name' => ['Middle name', $middleName],
+        'last_name' => ['Last name', $lastName],
+        'date_of_birth' => ['Date of birth', $dateOfBirth],
+        'sex' => ['Sex', $sex],
+        'blood_type' => ['Blood type', $bloodType],
+        'contact_number' => ['Contact number', $contact],
+        'address' => ['Address', $address],
+        'emergency_contact' => ['Emergency contact', $emergencyContact],
+        'emergency_number' => ['Emergency number', $emergencyNumber],
+        'ward' => ['Ward', $ward],
+        'patient_status' => ['Patient status', $status]
+    ];
+    foreach ($patientFields as $field => [$label, $newValue]) {
+        $oldValue = trim((string)($oldPatient[$field] ?? ''));
+        $newValue = trim((string)$newValue);
+        if ($oldValue !== $newValue) {
+            $changes[] = $label . ': ' . ($oldValue !== '' ? $oldValue : 'Not set') . ' → ' . ($newValue !== '' ? $newValue : 'Not set');
+        }
+    }
+
+    $clinicalSpecs = [
+        'allergies' => ['clinical_allergies', 'Allergy', 'allergen', ['allergen'=>'allergy_name','reaction'=>'reaction','severity'=>'severity']],
+        'medications' => ['clinical_medications', 'Medication', 'name', ['name'=>'medication_name','dosage'=>'dosage','frequency'=>'frequency']],
+        'history' => ['clinical_history', 'Medical history', 'condition', ['condition'=>'condition_name','description'=>'description','date'=>'diagnosis_date']],
+        'diagnoses' => ['clinical_diagnoses', 'Diagnosis', 'diagnosis', ['diagnosis'=>'diagnosis','notes'=>'prognosis','date'=>'diagnosis_date']],
+        'labs' => ['clinical_labs', 'Laboratory test', 'test', ['test'=>'test_name','result'=>'result','reference_range'=>'reference_range','remarks'=>'remarks','date'=>'test_date']]
+    ];
+    $normalizeValue = static function ($value): string {
+        if ($value === null) return '';
+        return trim((string)$value);
+    };
+    foreach ($clinicalSpecs as $key => [$inputKey, $label, $nameKey, $mapping]) {
+        $oldEntries = [];
+        foreach ($oldClinical[$key] as $record) {
+            $name = trim((string)($record[$mapping[$nameKey]] ?? ''));
+            if ($name === '') continue;
+            $values = [];
+            foreach ($mapping as $formField => $dbField) $values[$formField] = $normalizeValue($record[$dbField] ?? '');
+            $oldEntries[mb_strtolower($name)] = $values;
+        }
+        $newEntries = [];
+        foreach ($rows($input[$inputKey] ?? []) as $row) {
+            $name = trim((string)($row[$nameKey] ?? ''));
+            if ($name === '') continue;
+            $values = [];
+            foreach ($mapping as $formField => $dbField) {
+                $value = $row[$formField] ?? '';
+                if ($formField === 'date' && $value !== '') $value = $validDate($value) ?? '';
+                $values[$formField] = $normalizeValue($value);
+            }
+            $newEntries[mb_strtolower($name)] = $values;
+        }
+        foreach ($newEntries as $keyName => $values) {
+            if (!isset($oldEntries[$keyName])) {
+                $changes[] = 'Added ' . strtolower($label) . ': ' . $values[$nameKey];
+            } elseif ($oldEntries[$keyName] !== $values) {
+                $changes[] = 'Updated ' . strtolower($label) . ': ' . $values[$nameKey] . ' (details changed)';
+            }
+        }
+        foreach ($oldEntries as $keyName => $values) {
+            if (!isset($newEntries[$keyName])) $changes[] = 'Removed ' . strtolower($label) . ': ' . $values[$nameKey];
+        }
+    }
+
     $patientFullName = trim($firstName . ' ' . $lastName);
-    $notificationTitle = 'Patient record updated: ' . $patientFullName;
-    $notificationMessage = 'Hospital ID: ' . $hospitalId . '. The patient profile and/or clinical information has been updated. Open the patient record to review the latest information.';
+    if (!$changes) {
+        $notificationTitle = 'Patient record reviewed: ' . $patientFullName;
+        $notificationMessage = 'No changes were detected in this patient record.';
+    } else {
+        $notificationTitle = 'Patient record updated: ' . $patientFullName;
+        $preview = array_slice($changes, 0, 8);
+        $notificationMessage = 'Hospital ID: ' . $hospitalId . "\\nChanges: " . implode('; ', $preview);
+        if (count($changes) > 8) $notificationMessage .= '; +' . (count($changes) - 8) . ' more change(s)';
+        $notificationMessage = mb_substr($notificationMessage, 0, 1800);
+    }
+    $urgency = in_array('allergies', array_keys(array_filter($clinicalSpecs, static fn($spec, $key) => false, ARRAY_FILTER_USE_BOTH)), true) ? 'High' : 'Medium';
+    // Allergy additions, removals, or edits are elevated because they can affect patient safety.
+    foreach ($changes as $change) {
+        if (stripos($change, 'allergy') !== false) { $urgency = 'High'; break; }
+    }
     $notify = $pdo->prepare("
         INSERT INTO notifications (staff_id, patient_id, title, message, category, severity)
-        SELECT sa.staff_id, ?, ?, ?, 'Patient', 'Medium'
+        SELECT sa.staff_id, ?, ?, ?, 'Patient', ?
         FROM staff_accounts sa
         INNER JOIN staff_roles sr ON sr.role_id = sa.role_id
         WHERE sa.account_status = 'Active'
@@ -176,13 +274,13 @@ try {
           )
           AND sa.staff_id <> ?
     ");
-    $notify->execute([$id, $notificationTitle, $notificationMessage, $staffId]);
+    $notify->execute([$id, $notificationTitle, $notificationMessage, $urgency, $staffId]);
 
     $log = $pdo->prepare('INSERT INTO activity_logs (staff_id, activity_type, description) VALUES (?, ?, ?)');
-    $log->execute([$staffId, 'Patient Updated', 'Updated patient record ID ' . $id]);
+    $log->execute([$staffId, 'Patient Updated', 'Updated patient record ID ' . $id . '; changes detected: ' . count($changes)]);
 
     $pdo->commit();
-    reply(200, ['success'=>true, 'message'=>'Patient updated successfully.']);
+    reply(200, ['success'=>true, 'message'=> $changes ? 'Patient updated successfully.' : 'No changes were detected.']);
 } catch (Throwable $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();
     error_log('MediQR patient update failed: ' . $e->getMessage());
