@@ -355,3 +355,11 @@ body {
 @media (max-width: 900px) {
     .form-grid, .form-grid.cols-3 { grid-template-columns: 1fr; }
 }
+
+/* Patient Profile Page Scrolling */
+body.patient-profile-page {
+    height: auto;
+    min-height: 100vh;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
