@@ -115,6 +115,17 @@ try {
         $q->execute([$patientId, mb_substr($test, 0, 150), $result ?: null, $range ?: null, $remarks ?: null, (int)$_SESSION['staff_id'], $date ? $date . ' 00:00:00' : null]);
     }
 
+    // Notify each active staff account that a new patient record is available.
+    $notify = $pdo->prepare("
+        INSERT INTO notifications (staff_id, patient_id, title, message, category, severity)
+        SELECT staff_id, ?, 'New patient record added',
+               'A new patient record is now available in the MediQR directory.',
+               'Patient', 'Low'
+        FROM staff_accounts
+        WHERE account_status = 'Active'
+    ");
+    $notify->execute([$patientId]);
+
     $log = $pdo->prepare('INSERT INTO activity_logs (staff_id, activity_type, description) VALUES (?, ?, ?)');
     $log->execute([(int)$_SESSION['staff_id'], 'Patient Created', 'Created patient record ID ' . $patientId]);
     $pdo->commit();
