@@ -115,16 +115,24 @@ try {
         $q->execute([$patientId, mb_substr($test, 0, 150), $result ?: null, $range ?: null, $remarks ?: null, (int)$_SESSION['staff_id'], $date ? $date . ' 00:00:00' : null]);
     }
 
-    // Notify each active staff account that a new patient record is available.
+    // Routine patient-registration notifications go to active clinical staff, not administrators.
+    $patientFullName = trim($firstName . ' ' . $lastName);
+    $notificationTitle = 'New patient registered: ' . $patientFullName;
+    $notificationMessage = 'Hospital ID: ' . $hospitalId . '. A new patient record is available in the MediQR directory.';
     $notify = $pdo->prepare("
         INSERT INTO notifications (staff_id, patient_id, title, message, category, severity)
-        SELECT staff_id, ?, 'New patient record added',
-               'A new patient record is now available in the MediQR directory.',
-               'Patient', 'Low'
-        FROM staff_accounts
-        WHERE account_status = 'Active'
+        SELECT sa.staff_id, ?, ?, ?, 'Patient', 'Low'
+        FROM staff_accounts sa
+        INNER JOIN staff_roles sr ON sr.role_id = sa.role_id
+        WHERE sa.account_status = 'Active'
+          AND sr.role_name IN (
+              'Doctor', 'Nurse', 'Medical Technologist', 'Midwife', 'Dentist',
+              'Radiologic Technologist', 'Pharmacist', 'Physical Therapist',
+              'Respiratory Therapist', 'Nursing Assistant', 'Medical Records Officer'
+          )
+          AND sa.staff_id <> ?
     ");
-    $notify->execute([$patientId]);
+    $notify->execute([$patientId, $notificationTitle, $notificationMessage, (int)$_SESSION['staff_id']]);
 
     $log = $pdo->prepare('INSERT INTO activity_logs (staff_id, activity_type, description) VALUES (?, ?, ?)');
     $log->execute([(int)$_SESSION['staff_id'], 'Patient Created', 'Created patient record ID ' . $patientId]);
