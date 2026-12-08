@@ -76,11 +76,11 @@ try {
     ");
     $adminNotice->execute([
         'New staff registration request',
-        "A new staff member has submitted a registration request.\\n\\nName: " . $requestedName .
-        "\\nEmployee ID: " . $employeeId .
-        "\\nUsername: " . $username .
-        "\\nRequested role: " . $roleName .
-        "\\n\\nPlease review this request in Staff Management."
+        "A new staff member has submitted a registration request.\n\nName: " . $requestedName .
+        "\nEmployee ID: " . $employeeId .
+        "\nUsername: " . $username .
+        "\nRequested role: " . $roleName .
+        "\n\nPlease review this request in Staff Management."
     ]);
 
     $log = $pdo->prepare("INSERT INTO activity_logs (staff_id, activity_type, description) VALUES (NULL, 'Staff Registration', ?)");
