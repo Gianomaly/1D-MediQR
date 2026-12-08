@@ -254,7 +254,7 @@ try {
     $urgency = ($status === 'Emergency' && ($oldPatient['patient_status'] ?? '') !== 'Emergency') ? 'Critical' : 'Medium';
     // Allergy additions, removals, or edits are elevated because they can affect patient safety.
     foreach ($changes as $change) {
-        if (stripos($change, 'allergy') !== false) { $urgency = 'High'; break; }
+        if ($urgency !== 'Critical' && stripos($change, 'allergy') !== false) { $urgency = 'High'; break; }
     }
     if ($changes) {
         $notify = $pdo->prepare("
