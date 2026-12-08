@@ -67,6 +67,12 @@ function staffName(array $row): string {
 .staff-action-btn { border:0; border-radius:8px; padding:8px 11px; font-size:12px; font-weight:700; cursor:pointer; }
 .staff-approve { background:#e1f5e9; color:#167343; }
 .staff-reject { background:#fee8e7; color:#b42318; }
+.account-manage{display:flex;flex-direction:column;gap:7px;min-width:220px}
+.account-manage form{display:flex;gap:6px;align-items:center}
+.account-manage select{min-width:0;flex:1;border:1px solid #d9dee7;border-radius:7px;padding:7px 8px;background:#fff;font-size:11px;color:#374151}
+.account-manage button{border:0;border-radius:7px;padding:8px 10px;font-size:11px;font-weight:800;cursor:pointer;background:#e0f2fe;color:#075985;white-space:nowrap}
+.account-manage .status-save{background:#fef3c7;color:#92400e}
+.account-manage button:hover{filter:brightness(.97)}
 .staff-empty { padding:28px; text-align:center; color:#6b7280; font-size:13px; }
 .staff-note { padding:12px 16px; background:#f8fafc; border-top:1px solid #eef0f3; color:#64748b; font-size:11.5px; line-height:1.5; }
 .staff-alert { padding:12px 15px; border-radius:10px; font-size:13px; background:#eff6ff; color:#1d4ed8; }
@@ -153,7 +159,7 @@ function staffName(array $row): string {
         <?php if (!$others): ?><div class="staff-empty">No processed staff accounts yet.</div>
         <?php else: ?>
         <div class="staff-table-wrap"><table class="staff-table">
-            <thead><tr><th>Staff member</th><th>Employee ID</th><th>Assigned role</th><th>Status</th><th>Last login</th></tr></thead>
+            <thead><tr><th>Staff member</th><th>Employee ID</th><th>Assigned role</th><th>Status</th><th>Last login</th><th>Manage account</th></tr></thead>
             <tbody><?php foreach ($others as $row): ?>
             <tr>
                 <td><strong><?= h(staffName($row)) ?></strong><span class="staff-sub"><?= h($row['email']) ?> · @<?= h($row['username']) ?></span></td>
@@ -161,6 +167,36 @@ function staffName(array $row): string {
                 <td><?= h($row['role_name']) ?></td>
                 <td><span class="staff-pill <?= strtolower(h($row['account_status'])) ?>"><?= h($row['account_status']) ?></span></td>
                 <td><?= $row['last_login'] ? h(date('M j, Y g:i A', strtotime($row['last_login']))) : 'Never' ?></td>
+                <td>
+                    <?php if ((int)$row['staff_id'] === (int)$_SESSION['staff_id']): ?>
+                        <span class="staff-sub">Your own account cannot be modified here.</span>
+                    <?php else: ?>
+                    <div class="account-manage">
+                        <form method="post" action="staff_update.php" onsubmit="return confirm('Apply this role change? The action will be recorded in Activity Logs.');">
+                            <input type="hidden" name="csrf_token" value="<?= h($_SESSION['csrf_token']) ?>">
+                            <input type="hidden" name="staff_id" value="<?= (int)$row['staff_id'] ?>">
+                            <input type="hidden" name="action" value="update_role">
+                            <select name="role_id" aria-label="New role for <?= h(staffName($row)) ?>" required>
+                                <?php foreach ($roles as $role): ?>
+                                <option value="<?= (int)$role['role_id'] ?>" <?= $role['role_name'] === $row['role_name'] ? 'selected' : '' ?>><?= h($role['role_name']) ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                            <button type="submit">Save role</button>
+                        </form>
+                        <form method="post" action="staff_update.php" onsubmit="return confirm('Change this account status? The action will be recorded in Activity Logs.');">
+                            <input type="hidden" name="csrf_token" value="<?= h($_SESSION['csrf_token']) ?>">
+                            <input type="hidden" name="staff_id" value="<?= (int)$row['staff_id'] ?>">
+                            <input type="hidden" name="action" value="update_status">
+                            <select name="account_status" aria-label="New status for <?= h(staffName($row)) ?>" required>
+                                <?php foreach (['Active','Inactive','Suspended'] as $statusOption): ?>
+                                <option value="<?= h($statusOption) ?>" <?= $statusOption === $row['account_status'] ? 'selected' : '' ?>><?= h($statusOption) ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                            <button class="status-save" type="submit">Save status</button>
+                        </form>
+                    </div>
+                    <?php endif; ?>
+                </td>
             </tr>
             <?php endforeach; ?></tbody>
         </table></div>
