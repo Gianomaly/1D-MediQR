@@ -22,7 +22,7 @@ foreach([$contact,$en] as $phone)if($phone!==''&&!preg_match('/^[0-9+()\-\s]{7,2
 try{
 $q=$pdo->prepare('SELECT patient_id FROM patients WHERE hospital_id=? AND patient_id<>?');$q->execute([$hid,$id]);if($q->fetch())reply(409,['success'=>false,'message'=>'That Hospital ID belongs to another patient.']);
 
-$check=$pdo->prepare('SELECT patient_id FROM patients WHERE patient_id=?');$check->execute([$id]);if(!$check->fetch())reply(404,['success'=>false,'message'=>'Patient not found.']);
+$check=$pdo->prepare('SELECT patient_id, first_name, middle_name, last_name, hospital_id FROM patients WHERE patient_id=?');$check->execute([$id]);$existingPatient=$check->fetch(PDO::FETCH_ASSOC);if(!$existingPatient)reply(404,['success'=>false,'message'=>'Patient not found.']);
 $pdo->beginTransaction();
 $q=$pdo->prepare('UPDATE patients SET hospital_id=?,first_name=?,middle_name=?,last_name=?,date_of_birth=?,sex=?,blood_type=?,contact_number=?,address=?,emergency_contact=?,emergency_number=?,ward=?,patient_status=?,updated_at=CURRENT_TIMESTAMP WHERE patient_id=?');
 
@@ -84,13 +84,15 @@ foreach ($lineList($x['clinical_labs'] ?? '') as $line) {
 $check=$pdo->prepare('SELECT patient_id FROM patients WHERE patient_id=?');$check->execute([$id]);if(!$check->fetch())reply(404,['success'=>false,'message'=>'Patient not found.']);
 $notify=$pdo->prepare("
     INSERT INTO notifications (staff_id, patient_id, title, message, category, severity)
-    SELECT staff_id, ?, 'Patient record updated',
-           'A patient record has been updated. Review the latest information if relevant to your work.',
+    SELECT staff_id, ?, ?, ?,
            'Patient', 'Medium'
     FROM staff_accounts
     WHERE account_status = 'Active'
 ");
-$notify->execute([$id]);
+$patientFullName = trim($fn . ' ' . $ln);
+$notificationTitle = 'Patient record updated: ' . $patientFullName;
+$notificationMessage = 'Hospital ID: ' . $hid . '. The patient profile and/or clinical information has been updated. Open the patient record to review the latest information.';
+$notify->execute([$id, $notificationTitle, $notificationMessage]);
 $pdo->commit();
 $log=$pdo->prepare('INSERT INTO activity_logs (staff_id,activity_type,description) VALUES (?,?,?)');$log->execute([(int)$_SESSION['staff_id'],'Patient Updated','Updated patient record ID '.$id]);
 reply(200,['success'=>true,'message'=>'Patient updated.']);
