@@ -62,7 +62,7 @@ $recentPatients = $patientsStmt->fetchAll(PDO::FETCH_ASSOC);
 <body>
 <div class="phone-container">
     <div class="screen">
-        <main>
+        <main class="dashboard-main">
             <header class="app-header">
                 <div class="greeting-group">
                     <p class="subtext"><?= h($greeting) ?></p>
