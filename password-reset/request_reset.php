@@ -4,7 +4,7 @@ session_start();
 
 require_once __DIR__ . '/../db.php';
 
-function finishRequest(): never {
+function finishRequest() {
     // Keep the response identical whether the account exists or not.
     header('Location: password-reset.php?sent=1');
     exit;
