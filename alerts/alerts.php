@@ -89,7 +89,7 @@ $severityClasses = [
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MediQR - Alerts</title>
-    <link rel="stylesheet" href="alerts.css?v=2">
+    <link rel="stylesheet" href="alerts.css?v=3">
     <script src="https://kit.fontawesome.com/464eb7faeb.js" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -141,9 +141,15 @@ $severityClasses = [
                             <i class="fa-solid <?= e($icon) ?>"></i>
                         </div>
                         <div class="alert-content">
-                            <div class="alert-title-row">
-                                <h3><?= e($notification['title']) ?></h3>
-                                <span class="severity-badge severity-<?= e(strtolower($severity)) ?>" aria-label="Urgency: <?= e($severity) ?>"><?= e(strtoupper($severity)) ?></span><?php if ($isUnread): ?><span class="unread-dot <?= e($color) ?>-dot"></span><?php endif; ?>
+                            <div class="alert-heading">
+                                <div class="alert-title-row">
+                                    <h3><?= e($notification['title']) ?></h3>
+                                    <?php if ($isUnread): ?><span class="unread-indicator"><span class="unread-dot"></span> NEW</span><?php endif; ?>
+                                </div>
+                                <div class="alert-labels">
+                                    <span class="category-badge category-<?= e(strtolower($category)) ?>"><?= e($category) ?></span>
+                                    <span class="severity-badge severity-<?= e(strtolower($severity)) ?>" aria-label="Urgency: <?= e($severity) ?>"><?= e(strtoupper($severity)) ?></span>
+                                </div>
                             </div>
                             <p class="alert-desc"><?= e($notification['message']) ?></p>
                             <?php if ($patientName !== ''): ?>
@@ -170,6 +176,6 @@ $severityClasses = [
         </nav>
     </div>
 </div>
-<script src="alerts.js?v=2"></script>
+<script src="alerts.js?v=3"></script>
 </body>
 </html>
