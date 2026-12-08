@@ -44,6 +44,22 @@ try {
 }
 
 $name = trim($patient['first_name'] . ' ' . ($patient['middle_name'] ? $patient['middle_name'] . ' ' : '') . $patient['last_name']);
+
+// Record each administrator visit to a patient's QR-code page.
+// Audit failure must not prevent the QR code from being displayed.
+try {
+    $audit = $pdo->prepare("
+        INSERT INTO activity_logs (staff_id, activity_type, description, created_at)
+        VALUES (?, 'Patient QR Code Viewed', ?, NOW())
+    ");
+    $audit->execute([
+        (int)$_SESSION['staff_id'],
+        'Viewed QR code for patient ' . $name . ' (Hospital ID: ' . $patient['hospital_id'] . ').'
+    ]);
+} catch (Throwable $e) {
+    error_log('MediQR patient QR view audit error: ' . $e->getMessage());
+}
+
 $payload = 'MEDIQR:' . $token;
 ?>
 <!DOCTYPE html>
