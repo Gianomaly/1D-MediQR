@@ -60,6 +60,22 @@ $fullName = trim(implode(' ', array_filter([
     $patient['middle_name'],
     $patient['last_name']
 ], fn($part) => $part !== null && $part !== '')));
+
+// Record that an administrator opened this patient profile.
+// Do not copy clinical values into the audit description.
+try {
+    $audit = $pdo->prepare("
+        INSERT INTO activity_logs (staff_id, activity_type, description, created_at)
+        VALUES (?, 'Patient Profile Viewed', ?, NOW())
+    ");
+    $audit->execute([
+        (int)$_SESSION['staff_id'],
+        'Viewed patient profile for ' . $fullName . ' (Hospital ID: ' . $patient['hospital_id'] . ').'
+    ]);
+} catch (Throwable $e) {
+    error_log('MediQR patient profile view audit error: ' . $e->getMessage());
+}
+
 $dob = $patient['date_of_birth'] ? date('F j, Y', strtotime($patient['date_of_birth'])) : 'Not provided';
 $created = $patient['created_at'] ? date('F j, Y g:i A', strtotime($patient['created_at'])) : 'Not available';
 $updated = $patient['updated_at'] ? date('F j, Y g:i A', strtotime($patient['updated_at'])) : 'Not available';
