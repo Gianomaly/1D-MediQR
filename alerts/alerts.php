@@ -188,7 +188,7 @@ $severityClasses = [
             <a href="../patients/patients.php" class="nav-item"><i class="fa-solid fa-users nav-icon"></i><span class="nav-text">Patients</span></a>
             <a href="../qr_scanner/qr_scanner.html" class="nav-item scan-tab"><div class="scan-btn-wrapper"><i class="fa-solid fa-expand scan-icon"></i></div><span class="nav-text">Scan</span></a>
             <a href="../alerts/alerts.php" class="nav-item badge-item active"><i class="fa-solid fa-bell nav-icon"></i><span class="nav-text">Alerts</span></a>
-            <a href="../staff_profile/staff_profile.html" class="nav-item"><i class="fa-solid fa-user nav-icon"></i><span class="nav-text">Profile</span></a>
+            <a href="../staff_profile/staff_profile.php" class="nav-item"><i class="fa-solid fa-user nav-icon"></i><span class="nav-text">Profile</span></a>
         </nav>
     </div>
 </div>
