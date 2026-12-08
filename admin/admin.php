@@ -12,7 +12,7 @@ if (empty($_SESSION['csrf_token'])) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
     <title>MediQR - Admin</title>
-    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="admin.css?v=clinical1">
     <script src="https://kit.fontawesome.com/464eb7faeb.js" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -252,8 +252,8 @@ if (empty($_SESSION['csrf_token'])) {
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="clinical-fields.js"></script>
+<script src="clinical-fields.js?v=clinical1"></script>
 <script>initClinicalFields();</script>
-<script src="admin.js"></script>
+<script src="admin.js?v=clinical1"></script>
 </body>
 </html>
