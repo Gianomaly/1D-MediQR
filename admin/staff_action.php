@@ -80,7 +80,7 @@ try {
         ");
         $staffNotice->execute([
             $staffId,
-            "Hello " . $staffName . ", your MediQR staff account has been approved.\\n\\nAssigned role: " . $role['role_name'] . "\\nEmployee ID: " . $account['employee_id'] . "\\n\\nYou may now sign in using your registered credentials."
+            "Hello " . $staffName . ", your MediQR staff account has been approved.\n\nAssigned role: " . $role['role_name'] . "\nEmployee ID: " . $account['employee_id'] . "\n\nYou may now sign in using your registered credentials."
         ]);
     } else {
         // Keep other active administrators informed when a registration is rejected.
@@ -94,7 +94,7 @@ try {
               AND sa.staff_id <> ?
         ");
         $adminNotice->execute([
-            "A staff registration request was rejected.\\n\\nName: " . $staffName . "\\nEmployee ID: " . $account['employee_id'] . "\\nUsername: " . $account['username'] . "\\n\\nProcessed by: " . ($_SESSION['staff_name'] ?? $_SESSION['username'] ?? 'Administrator'),
+            "A staff registration request was rejected.\n\nName: " . $staffName . "\nEmployee ID: " . $account['employee_id'] . "\nUsername: " . $account['username'] . "\n\nProcessed by: " . ($_SESSION['staff_name'] ?? $_SESSION['username'] ?? 'Administrator'),
             (int)$_SESSION['staff_id']
         ]);
     }
