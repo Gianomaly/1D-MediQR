@@ -13,7 +13,21 @@ $username = trim($_POST['username'] ?? '');
 $email = strtolower(trim($_POST['email'] ?? ''));
 $roleName = trim($_POST['role'] ?? '');
 $password = $_POST['password'] ?? '';
-$allowedRoles = ['Administrator', 'Doctor', 'Nurse', 'Medical Technologist'];
+
+$allowedRoles = [
+    'Administrator',
+    'Doctor',
+    'Nurse',
+    'Medical Technologist',
+    'Midwife',
+    'Dentist',
+    'Radiologic Technologist',
+    'Pharmacist',
+    'Physical Therapist',
+    'Respiratory Therapist',
+    'Nursing Assistant',
+    'Medical Records Officer'
+];
 
 if ($firstName === '' || $lastName === '' || $employeeId === '' || $username === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || !in_array($roleName, $allowedRoles, true) || strlen($password) < 8) {
     header('Location: /sign-up/sign-up.html?error=invalid');
@@ -38,17 +52,28 @@ try {
 
     $pdo->beginTransaction();
     $insertAccount = $pdo->prepare("INSERT INTO staff_accounts (employee_id, username, email, password, role_id, account_status) VALUES (:employee_id, :username, :email, :password, :role_id, 'Pending')");
-    $insertAccount->execute(['employee_id' => $employeeId, 'username' => $username, 'email' => $email, 'password' => password_hash($password, PASSWORD_DEFAULT), 'role_id' => $role['role_id']]);
+    $insertAccount->execute([
+        'employee_id' => $employeeId,
+        'username' => $username,
+        'email' => $email,
+        'password' => password_hash($password, PASSWORD_DEFAULT),
+        'role_id' => $role['role_id']
+    ]);
+
     $staffId = (int)$pdo->lastInsertId();
     $insertDetails = $pdo->prepare('INSERT INTO staff_details (staff_id, first_name, last_name) VALUES (?, ?, ?)');
     $insertDetails->execute([$staffId, $firstName, $lastName]);
+
     $log = $pdo->prepare("INSERT INTO activity_logs (staff_id, activity_type, description) VALUES (NULL, 'Staff Registration', ?)");
     $log->execute(['A new staff account registration was submitted for review.']);
+
     $pdo->commit();
     header('Location: /sign-up/sign-up.html?success=pending');
     exit;
 } catch (PDOException $e) {
-    if ($pdo->inTransaction()) { $pdo->rollBack(); }
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
     error_log('MediQR registration error: ' . $e->getMessage());
     header('Location: /sign-up/sign-up.html?error=server');
     exit;
