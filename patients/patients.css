@@ -135,46 +135,73 @@ body {
 .filter-container {
     display: flex;
     flex-direction: column;
-    gap: 7px;
-    margin: 0 4px 18px;
+    gap: 10px;
+    margin: 0 4px 20px;
+    padding: 14px;
+    background: linear-gradient(135deg, #f2f7ff 0%, #f7fbff 100%);
+    border: 1px solid #e4edfb;
+    border-radius: 18px;
+    box-shadow: 0 5px 14px rgba(30, 98, 208, 0.05);
 }
 
 .filter-label {
     display: flex;
     align-items: center;
-    gap: 7px;
-    color: #64748b;
-    font-size: 12px;
+    gap: 8px;
+    color: #52647a;
+    font-size: 11px;
     font-weight: 700;
+    letter-spacing: 0.35px;
+    text-transform: uppercase;
 }
 
 .filter-label i {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 27px;
+    height: 27px;
+    border-radius: 9px;
+    background: #e1edff;
     color: #1e62d0;
+    font-size: 12px;
 }
 
 .status-filter {
     width: 100%;
+    min-height: 48px;
     appearance: none;
     -webkit-appearance: none;
-    background-color: #f8fafc;
-    border: 1px solid #e5eaf0;
-    border-radius: 14px;
-    padding: 13px 42px 13px 14px;
+    background-color: #ffffff;
+    border: 1px solid #dce6f2;
+    border-radius: 13px;
+    padding: 13px 44px 13px 15px;
     color: #1a2530;
     font-family: inherit;
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
     outline: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364758b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    box-shadow: 0 2px 5px rgba(15, 35, 65, 0.04);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%231e62d0' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
-    background-position: right 14px center;
-    transition: border-color 0.2s, background-color 0.2s;
+    background-position: right 15px center;
+    transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+
+.status-filter:hover {
+    border-color: #b8cdef;
 }
 
 .status-filter:focus {
     border-color: #1e62d0;
-    background-color: #ffffff;
+    box-shadow: 0 0 0 3px rgba(30, 98, 208, 0.12);
+}
+
+.status-filter option {
+    color: #1a2530;
+    font-weight: 600;
+    padding: 10px;
 }
 
 /* Patient cards */
