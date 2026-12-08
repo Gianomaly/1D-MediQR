@@ -56,7 +56,7 @@ $recentPatients = $patientsStmt->fetchAll(PDO::FETCH_ASSOC);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MediQR - Home</title>
-    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="dashboard.css?v=responsive2">
     <script src="https://kit.fontawesome.com/464eb7faeb.js" crossorigin="anonymous"></script>
 </head>
 <body>
