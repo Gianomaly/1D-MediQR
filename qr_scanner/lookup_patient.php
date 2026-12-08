@@ -91,6 +91,45 @@ try {
         $patient['last_name']
     );
 
+
+    // Retrieve the patient's clinical information only after staff authorization succeeds.
+    $clinical = [
+        'allergies' => [],
+        'medications' => [],
+        'history' => [],
+        'diagnoses' => [],
+        'labs' => []
+    ];
+    $clinicalSql = [
+        'allergies' => 'SELECT allergy_name, reaction, severity FROM patient_allergies WHERE patient_id = ? ORDER BY allergy_id DESC',
+        'medications' => 'SELECT medication_name, dosage, frequency, medication_status FROM patient_medications WHERE patient_id = ? ORDER BY medication_id DESC',
+        'history' => 'SELECT condition_name, description, diagnosis_date FROM medical_history WHERE patient_id = ? ORDER BY history_id DESC',
+        'diagnoses' => 'SELECT diagnosis, prognosis, diagnosis_date, status FROM patient_diagnoses WHERE patient_id = ? ORDER BY diagnosis_id DESC',
+        'labs' => 'SELECT test_name, result, reference_range, remarks, test_date FROM laboratory_results WHERE patient_id = ? ORDER BY result_id DESC'
+    ];
+    foreach ($clinicalSql as $key => $sql) {
+        $clinicalStmt = $pdo->prepare($sql);
+        $clinicalStmt->execute([$patientId]);
+        $clinical[$key] = $clinicalStmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+    $patient['clinical'] = $clinical;
+
+    foreach (['date_of_birth'] as $dateField) {
+        if (!empty($patient[$dateField])) {
+            $timestamp = strtotime($patient[$dateField]);
+            if ($timestamp) $patient[$dateField] = date('F j, Y', $timestamp);
+        }
+    }
+    foreach (['history' => 'diagnosis_date', 'diagnoses' => 'diagnosis_date', 'labs' => 'test_date'] as $key => $field) {
+        foreach ($patient['clinical'][$key] as &$clinicalRow) {
+            if (!empty($clinicalRow[$field])) {
+                $timestamp = strtotime($clinicalRow[$field]);
+                if ($timestamp) $clinicalRow[$field] = date('F j, Y', $timestamp);
+            }
+        }
+        unset($clinicalRow);
+    }
+
     respond(200, ['success' => true, 'patient' => $patient]);
 } catch (PDOException $e) {
     error_log('MediQR QR lookup failed: ' . $e->getMessage());
