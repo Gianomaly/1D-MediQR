@@ -2,30 +2,52 @@
 require_once __DIR__ . '/../db.php';
 require_once __DIR__ . '/../auth.php';
 require_role('Administrator');
-header('Content-Type: application/json; charset=utf-8');
-function respond(int $status, array $body): void {
-    http_response_code($status);
-    echo json_encode($body);
+if (empty($_SESSION['csrf_token'])) $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+
+function h($value): string { return htmlspecialchars((string)($value ?? ''), ENT_QUOTES, 'UTF-8'); }
+
+if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+    $id = filter_input(INPUT_GET, 'patient_id', FILTER_VALIDATE_INT);
+    if (!$id || $id < 1) { http_response_code(400); exit('Invalid patient ID.'); }
+    $stmt = $pdo->prepare('SELECT patient_id, hospital_id, first_name, middle_name, last_name, patient_status FROM patients WHERE patient_id = ? LIMIT 1');
+    $stmt->execute([$id]);
+    $patient = $stmt->fetch(PDO::FETCH_ASSOC);
+    if (!$patient) { http_response_code(404); exit('Patient record not found.'); }
+    $name = trim($patient['first_name'] . ' ' . ($patient['middle_name'] ? $patient['middle_name'] . ' ' : '') . $patient['last_name']);
+    if ($patient['patient_status'] === 'Archived') { exit('This patient is already archived. <a href="patient_profile.php?id=' . (int)$id . '">Return to profile</a>'); }
+    ?>
+    <!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Archive Patient | MediQR</title><link rel="stylesheet" href="admin.css">
+    <style>body{height:auto!important;min-height:100vh;overflow:auto!important}.confirm-wrap{max-width:600px;margin:10vh auto;padding:24px}.confirm-card{background:#fff;border:1px solid #e5eaf0;border-radius:14px;padding:28px}.confirm-card h1{color:#a52828}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}.btn{padding:11px 16px;border:0;border-radius:8px;text-decoration:none;font-weight:600;cursor:pointer}.danger{background:#b42318;color:#fff}.cancel{background:#edf2f7;color:#34495e}</style></head><body><main class="confirm-wrap"><section class="confirm-card">
+    <h1>Archive Patient?</h1><p>You are about to archive <strong><?= h($name) ?></strong> (Hospital ID: <strong><?= h($patient['hospital_id']) ?></strong>).</p>
+    <p>The patient record will <strong>not be permanently deleted</strong>. It will remain in the database with the status <strong>Archived</strong>.</p>
+    <form method="POST" action="archive_patient.php"><input type="hidden" name="patient_id" value="<?= (int)$id ?>"><input type="hidden" name="csrf_token" value="<?= h($_SESSION['csrf_token']) ?>">
+    <div class="actions"><button class="btn danger" type="submit">Yes, Archive Patient</button><a class="btn cancel" href="patient_profile.php?id=<?= (int)$id ?>">Cancel</a></div></form>
+    </section></main></body></html>
+    <?php
     exit;
 }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') respond(405, ['success'=>false,'message'=>'Method not allowed.']);
-$token = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
-if (empty($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $token)) respond(403, ['success'=>false,'message'=>'Your session expired. Refresh the page and try again.']);
-$input = json_decode(file_get_contents('php://input'), true);
-$id = filter_var($input['patient_id'] ?? null, FILTER_VALIDATE_INT);
-if (!$id || $id < 1) respond(422, ['success'=>false,'message'=>'Invalid patient ID.']);
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); exit('Method not allowed.'); }
+$token = $_POST['csrf_token'] ?? '';
+if (empty($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $token)) { http_response_code(403); exit('Your session expired. Please go back and try again.'); }
+$id = filter_var($_POST['patient_id'] ?? null, FILTER_VALIDATE_INT);
+if (!$id || $id < 1) { http_response_code(422); exit('Invalid patient ID.'); }
+
 try {
     $check = $pdo->prepare('SELECT patient_id, patient_status FROM patients WHERE patient_id = ? LIMIT 1');
     $check->execute([$id]);
     $patient = $check->fetch(PDO::FETCH_ASSOC);
-    if (!$patient) respond(404, ['success'=>false,'message'=>'Patient record not found.']);
-    if ($patient['patient_status'] === 'Archived') respond(409, ['success'=>false,'message'=>'This patient is already archived.']);
-    $stmt = $pdo->prepare("UPDATE patients SET patient_status = 'Archived', updated_at = CURRENT_TIMESTAMP WHERE patient_id = ?");
-    $stmt->execute([$id]);
-    $log = $pdo->prepare('INSERT INTO activity_logs (staff_id, activity_type, description) VALUES (?, ?, ?)');
-    $log->execute([(int)$_SESSION['staff_id'], 'Patient Archived', 'Archived patient record ID ' . $id]);
-    respond(200, ['success'=>true,'message'=>'Patient archived.']);
+    if (!$patient) { http_response_code(404); exit('Patient record not found.'); }
+    if ($patient['patient_status'] !== 'Archived') {
+        $stmt = $pdo->prepare("UPDATE patients SET patient_status = 'Archived', updated_at = CURRENT_TIMESTAMP WHERE patient_id = ?");
+        $stmt->execute([$id]);
+        $log = $pdo->prepare('INSERT INTO activity_logs (staff_id, activity_type, description) VALUES (?, ?, ?)');
+        $log->execute([(int)$_SESSION['staff_id'], 'Patient Archived', 'Archived patient record ID ' . $id]);
+    }
+    header('Location: admin.php#patients');
+    exit;
 } catch (PDOException $e) {
     error_log('MediQR patient archive failed: ' . $e->getMessage());
-    respond(500, ['success'=>false,'message'=>'Unable to archive this patient. Please try again.']);
+    http_response_code(500);
+    exit('Unable to archive this patient. Please try again.');
 }
