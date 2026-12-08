@@ -1,0 +1,70 @@
+<?php
+require_once __DIR__ . '/../db.php';
+require_once __DIR__ . '/../auth.php';
+require_role('Administrator');
+
+header('Content-Type: application/json; charset=utf-8');
+
+function respond(int $status, array $body): void {
+    http_response_code($status);
+    echo json_encode($body);
+    exit;
+}
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') respond(405, ['success' => false, 'message' => 'Method not allowed.']);
+$providedToken = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
+if (empty($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $providedToken)) {
+    respond(403, ['success' => false, 'message' => 'Your session expired. Refresh the page and try again.']);
+}
+
+$input = json_decode(file_get_contents('php://input'), true);
+if (!is_array($input)) respond(400, ['success' => false, 'message' => 'Invalid form data.']);
+
+$hospitalId = trim($input['hospital_id'] ?? '');
+$firstName = trim($input['first_name'] ?? '');
+$middleName = trim($input['middle_name'] ?? '');
+$lastName = trim($input['last_name'] ?? '');
+$dateOfBirth = trim($input['date_of_birth'] ?? '');
+$sex = $input['sex'] ?? 'Unknown';
+$bloodType = $input['blood_type'] ?? 'Unknown';
+$contact = trim($input['contact_number'] ?? '');
+$address = trim($input['address'] ?? '');
+$emergencyContact = trim($input['emergency_contact'] ?? '');
+$emergencyNumber = trim($input['emergency_number'] ?? '');
+$ward = trim($input['ward'] ?? '');
+$status = $input['patient_status'] ?? 'Outpatient';
+
+if ($hospitalId === '' || !preg_match('/^[A-Za-z0-9-]{1,50}$/', $hospitalId)) respond(422, ['success' => false, 'message' => 'Enter a valid Hospital ID using letters, numbers, or dashes.']);
+if ($firstName === '' || mb_strlen($firstName) > 100) respond(422, ['success' => false, 'message' => 'A valid first name is required.']);
+if ($lastName === '' || mb_strlen($lastName) > 100) respond(422, ['success' => false, 'message' => 'A valid last name is required.']);
+if (!in_array($sex, ['Male','Female','Other','Unknown'], true)) respond(422, ['success' => false, 'message' => 'Invalid sex value.']);
+if (!in_array($bloodType, ['A+','A-','B+','B-','AB+','AB-','O+','O-','Unknown'], true)) respond(422, ['success' => false, 'message' => 'Invalid blood type.']);
+if (!in_array($status, ['Admitted','Discharged','Emergency','Outpatient','Archived'], true)) respond(422, ['success' => false, 'message' => 'Invalid patient status.']);
+if ($dateOfBirth !== '') {
+    $date = DateTime::createFromFormat('Y-m-d', $dateOfBirth);
+    if (!$date || $date->format('Y-m-d') !== $dateOfBirth || $date > new DateTime('today')) respond(422, ['success' => false, 'message' => 'Enter a valid date of birth that is not in the future.']);
+}
+foreach ([$contact, $emergencyNumber] as $phone) {
+    if ($phone !== '' && !preg_match('/^[0-9+()\\-\\s]{7,25}$/', $phone)) respond(422, ['success' => false, 'message' => 'Enter a valid contact number.']);
+}
+
+try {
+    $stmt = $pdo->prepare('INSERT INTO patients (hospital_id, first_name, middle_name, last_name, date_of_birth, sex, blood_type, contact_number, address, emergency_contact, emergency_number, ward, patient_status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+    $stmt->execute([
+        $hospitalId, $firstName, $middleName !== '' ? $middleName : null, $lastName,
+        $dateOfBirth !== '' ? $dateOfBirth : null, $sex, $bloodType,
+        $contact !== '' ? $contact : null, $address !== '' ? $address : null,
+        $emergencyContact !== '' ? $emergencyContact : null,
+        $emergencyNumber !== '' ? $emergencyNumber : null,
+        $ward !== '' ? $ward : null, $status
+    ]);
+
+    $patientId = (int)$pdo->lastInsertId();
+    $log = $pdo->prepare('INSERT INTO activity_logs (staff_id, activity_type, description) VALUES (?, ?, ?)');
+    $log->execute([(int)$_SESSION['staff_id'], 'Patient Created', 'Created patient record ID ' . $patientId]);
+    respond(201, ['success' => true, 'message' => 'Patient saved.', 'patient_id' => $patientId]);
+} catch (PDOException $e) {
+    if ($e->getCode() === '23000') respond(409, ['success' => false, 'message' => 'That Hospital ID is already registered.']);
+    error_log('MediQR patient insert failed: ' . $e->getMessage());
+    respond(500, ['success' => false, 'message' => 'Unable to save the patient. Please try again.']);
+}
