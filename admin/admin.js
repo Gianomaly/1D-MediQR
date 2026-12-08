@@ -25,7 +25,7 @@ function renderPatients() {
     $('patientRows').innerHTML = matches.map((p) => {
         const name = [p.first_name, p.middle_name, p.last_name].filter(Boolean).join(' ');
         const initials = ((p.first_name[0] || '') + (p.last_name[0] || '')).toUpperCase();
-        return '<tr><td><div class="table-user-cell"><div class="table-avatar ' + (avatarColor[p.patient_status] || 'gray') + '">' + esc(initials) + '</div><div><strong><span class="row-link">' + esc(name) + '</span></strong><span>' + esc(p.hospital_id) + '</span></div></div></td>' +
+        return '<tr><td><div class="table-user-cell"><div class="table-avatar ' + (avatarColor[p.patient_status] || 'gray') + '">' + esc(initials) + '</div><div><strong><a class="row-link" href="patient_profile.php?id=' + encodeURIComponent(p.patient_id) + '">' + esc(name) + '</a></strong><span>' + esc(p.hospital_id) + '</span></div></div></td>' +
         '<td>' + ageOf(p.date_of_birth) + ' yrs &bull; ' + esc(p.sex) + '</td><td>' + esc(p.blood_type) + '</td><td>' + esc(p.ward || '-') + '</td><td><span class="status-badge ' + (badgeColor[p.patient_status] || 'gray') + '">' + esc(p.patient_status) + '</span></td></tr>';
     }).join('');
     $('emptyState').hidden = matches.length > 0;
