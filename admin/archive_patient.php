@@ -73,7 +73,10 @@ try {
         $notify->execute([$id, $notificationTitle, $notificationMessage]);
 
         $log = $pdo->prepare('INSERT INTO activity_logs (staff_id, activity_type, description) VALUES (?, ?, ?)');
-        $log->execute([(int)$_SESSION['staff_id'], 'Patient Archived', 'Archived patient record ID ' . $id]);
+        $auditDescription = 'Archived patient record. Patient: ' . $fullName
+            . '; Hospital ID: ' . $patientDetails['hospital_id']
+            . '; status: ' . $patient['patient_status'] . ' → Archived';
+        $log->execute([(int)$_SESSION['staff_id'], 'Patient Archived', $auditDescription]);
 
         $pdo->commit();
     }
