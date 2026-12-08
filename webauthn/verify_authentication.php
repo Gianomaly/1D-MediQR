@@ -20,6 +20,9 @@ if (!is_array($pending)
     mediqr_webauthn_json(['success' => false, 'message' => 'Your passkey sign-in request expired. Start again.'], 400);
 }
 
+// Consume the challenge before processing the assertion so it cannot be replayed.
+unset($_SESSION['webauthn_authentication']);
+
 $data = mediqr_webauthn_read_json();
 if (!isset($data['credential']) || !is_array($data['credential'])) {
     mediqr_webauthn_json(['success' => false, 'message' => 'The passkey response is missing.'], 400);
@@ -94,7 +97,7 @@ try {
 
     // Confirm the credential still belongs to the same active staff account.
     $staffQuery = $pdo->prepare(
-        "SELECT sa.staff_id, sa.username, sa.account_status,
+        "SELECT sa.staff_id, sa.username, sa.account_status, sa.biometric_enabled,
                 sr.role_name, sd.first_name, sd.last_name
          FROM staff_accounts sa
          INNER JOIN staff_roles sr ON sr.role_id = sa.role_id
@@ -107,6 +110,10 @@ try {
 
     if (!$staff || $staff['account_status'] !== 'Active') {
         mediqr_webauthn_json(['success' => false, 'message' => 'This staff account is not active.'], 403);
+    }
+
+    if ((int) $staff['biometric_enabled'] !== 1) {
+        mediqr_webauthn_json(['success' => false, 'message' => 'Passkey sign-in has been disabled for this account.'], 403);
     }
 
     $updatedRecordJson = $serializer->serialize($updatedRecord, 'json');
