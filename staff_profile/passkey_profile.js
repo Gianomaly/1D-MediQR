@@ -63,8 +63,7 @@
         attestationObject: bufferToBase64url(credential.response.attestationObject),
         transports
       },
-      clientExtensionResults: credential.getClientExtensionResults(),
-      deviceName: (navigator.platform || 'This device').slice(0, 150)
+      clientExtensionResults: credential.getClientExtensionResults()
     };
   }
 
@@ -95,7 +94,8 @@
       if (!credential) throw new Error('No passkey was created.');
 
       await postJson('../webauthn/verify_registration.php', {
-        credential: serializeRegistration(credential)
+        credential: serializeRegistration(credential),
+        deviceName: (navigator.platform || 'This device').slice(0, 150)
       });
       showNotice('Passkey registered successfully. Refreshing your profile...');
       window.location.reload();
