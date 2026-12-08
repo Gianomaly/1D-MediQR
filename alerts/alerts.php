@@ -5,6 +5,10 @@ require_once __DIR__ . '/../auth.php';
 require_login();
 
 $staffId = (int) $_SESSION['staff_id'];
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+$csrfToken = $_SESSION['csrf_token'];
 $staffQuery = $pdo->prepare("
     SELECT sa.account_status, sd.first_name, sd.last_name
     FROM staff_accounts sa
@@ -32,7 +36,7 @@ $notificationQuery = $pdo->prepare("
            p.last_name AS patient_last_name
     FROM notifications n
     LEFT JOIN patients p ON p.patient_id = n.patient_id
-    WHERE (n.staff_id = :staff_id OR n.staff_id IS NULL)
+    WHERE n.staff_id = :staff_id
     ORDER BY n.created_at DESC, n.notification_id DESC
     LIMIT 100
 ");
