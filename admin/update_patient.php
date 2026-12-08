@@ -287,6 +287,7 @@ try {
     if (count($previewChanges) > 8) $notificationMessage .= "\n+" . (count($previewChanges) - 8) . ' more change(s)';
 
     if ($changes) {
+        // Notify all active clinical staff and administrators, including the administrator who made the update.
         $notify = $pdo->prepare("
             INSERT INTO notifications (staff_id, patient_id, title, message, category, severity)
             SELECT sa.staff_id, ?, ?, ?, 'Patient', ?
@@ -298,9 +299,9 @@ try {
                   'Radiologic Technologist', 'Pharmacist', 'Physical Therapist',
                   'Respiratory Therapist', 'Nursing Assistant', 'Medical Records Officer'
               )
-              AND sa.staff_id <> ?
+
         ");
-        $notify->execute([$id, $notificationTitle, $notificationMessage, $urgency, $staffId]);
+        $notify->execute([$id, $notificationTitle, $notificationMessage, $urgency]);
     }
 
     $log = $pdo->prepare('INSERT INTO activity_logs (staff_id, activity_type, description) VALUES (?, ?, ?)');
