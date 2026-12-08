@@ -103,6 +103,7 @@ $severityClasses = [
             <div class="header-actions">
                 <?php if ($unreadCount > 0): ?>
                     <form action="mark_all_read.php" method="POST">
+                        <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
                         <button type="submit" class="mark-read-link">Mark all read</button>
                     </form>
                 <?php endif; ?>
