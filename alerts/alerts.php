@@ -89,7 +89,7 @@ $severityClasses = [
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MediQR - Alerts</title>
-    <link rel="stylesheet" href="alerts.css?v=5">
+    <link rel="stylesheet" href="alerts.css?v=6">
     <script src="https://kit.fontawesome.com/464eb7faeb.js" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -105,6 +105,16 @@ $severityClasses = [
                     <form action="mark_all_read.php" method="POST">
                         <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
                         <button type="submit" class="mark-read-link">Mark all read</button>
+                    </form>
+                <?php endif; ?>
+                <?php if ($notifications): ?>
+                    <form action="clear_all_notifications.php" method="POST"
+                          onsubmit="return confirm('Clear all your notifications? This will permanently delete them and cannot be undone.');">
+                        <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                        <button type="submit" class="clear-all-btn">
+                            <i class="fa-regular fa-trash-can" aria-hidden="true"></i>
+                            <span>Clear all</span>
+                        </button>
                     </form>
                 <?php endif; ?>
                 <div class="profile-avatar"><?= e($initial) ?></div>
