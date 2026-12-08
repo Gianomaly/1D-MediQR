@@ -143,7 +143,7 @@ $severityClasses = [
                         <div class="alert-content">
                             <div class="alert-title-row">
                                 <h3><?= e($notification['title']) ?></h3>
-                                <?php if ($isUnread): ?><span class="unread-dot <?= e($color) ?>-dot"></span><?php endif; ?>
+                                <span class="severity-badge severity-<?= e(strtolower($severity)) ?>" aria-label="Urgency: <?= e($severity) ?>"><?= e(strtoupper($severity)) ?></span><?php if ($isUnread): ?><span class="unread-dot <?= e($color) ?>-dot"></span><?php endif; ?>
                             </div>
                             <p class="alert-desc"><?= e($notification['message']) ?></p>
                             <?php if ($patientName !== ''): ?>
