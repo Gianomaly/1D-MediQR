@@ -186,5 +186,5 @@ try {
 } catch (Throwable $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();
     error_log('MediQR patient update failed: ' . $e->getMessage());
-    reply(500, ['success'=>false, 'message'=>'Unable to update the patient. Please try again.']);
+    reply(500, ['success'=>false, 'message'=>'Unable to update the patient. Temporary diagnostic: ' . $e->getMessage()]);
 }
