@@ -93,6 +93,8 @@ form.addEventListener('submit', async (event) => {
         const data = await response.json();
         if (!response.ok || !data.success) throw new Error(data.message || 'Unable to save patient.');
         form.reset();
+        document.querySelectorAll('.clinical-rows').forEach((el) => { el.innerHTML = ''; });
+        window.initClinicalFields();
         Object.keys(rules).forEach((name) => { const field = form.elements[name].closest('.field'); field.classList.remove('invalid'); field.querySelector('.field-error').textContent = ''; });
         await loadPatients(); location.hash = '#patients'; showToast('Patient successfully saved to the database.');
     } catch (error) { showToast(error.message); }
