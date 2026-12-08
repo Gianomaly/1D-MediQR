@@ -22,6 +22,13 @@ foreach ($clinicalTables as $key => $sql) {
     $q->execute([$id]);
     $clinical[$key] = $q->fetchAll(PDO::FETCH_ASSOC);
 }
+$clinicalForForm = [
+    'allergies' => array_map(static fn($r) => ['allergen'=>$r['allergy_name'],'reaction'=>$r['reaction'],'severity'=>$r['severity']], $clinical['allergies']),
+    'medications' => array_map(static fn($r) => ['name'=>$r['medication_name'],'dosage'=>$r['dosage'],'frequency'=>$r['frequency']], $clinical['medications']),
+    'history' => array_map(static fn($r) => ['condition'=>$r['condition_name'],'description'=>$r['description'],'date'=>$r['diagnosis_date'] ? substr((string)$r['diagnosis_date'],0,10) : ''], $clinical['history']),
+    'diagnoses' => array_map(static fn($r) => ['diagnosis'=>$r['diagnosis'],'notes'=>$r['prognosis'],'date'=>$r['diagnosis_date'] ? substr((string)$r['diagnosis_date'],0,10) : ''], $clinical['diagnoses']),
+    'labs' => array_map(static fn($r) => ['test'=>$r['test_name'],'result'=>$r['result'],'reference_range'=>$r['reference_range'],'remarks'=>$r['remarks'],'date'=>$r['test_date'] ? substr((string)$r['test_date'],0,10) : ''], $clinical['labs'])
+];
 $toLines = static function(array $rows, array $fields): string {
     $lines = [];
     foreach ($rows as $row) {
@@ -45,6 +52,18 @@ body.patient-profile-page{height:auto;min-height:100vh;overflow-x:hidden;overflo
 .edit-field label{display:block;font-size:13px;margin-bottom:6px;color:#526579}.edit-field input,.edit-field select{box-sizing:border-box;width:100%;padding:11px;border:1px solid #d8e0e9;border-radius:8px;font:inherit}
 .edit-field textarea{box-sizing:border-box;width:100%;min-height:100px;padding:11px;border:1px solid #d8e0e9;border-radius:8px;font:inherit;resize:vertical}
 .clinical-help{font-size:12px;color:#718096;margin:-8px 0 14px;line-height:1.5}
+.clinical-section{background:#f8fafc;border:1px solid #e5eaf0;border-radius:12px;padding:16px;margin:12px 0}
+.clinical-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.clinical-section-heading h4{font-size:14px;color:#26384a}
+.add-record,.remove-record{border:0;border-radius:8px;padding:8px 11px;font-weight:600;cursor:pointer;font-size:12px}
+.add-record{background:#e7f1ff;color:#1769aa}
+.clinical-record-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px;align-items:end;background:#fff;border:1px solid #e4eaf0;border-radius:10px;padding:12px;margin-top:9px}
+.clinical-input{display:flex;flex-direction:column;gap:5px;min-width:0}
+.clinical-input span{font-size:11px;font-weight:600;color:#64748b}
+.clinical-input input,.clinical-input select{width:100%;min-width:0;padding:9px 10px;border:1px solid #d8e0e9;border-radius:8px;background:#fff;font:inherit;font-size:13px}
+.remove-record{background:#fff0f0;color:#b42318}
+@media(max-width:800px){.clinical-record-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.clinical-record-row{grid-template-columns:1fr}.clinical-section-heading{align-items:flex-start;flex-direction:column}}
 .edit-actions{display:flex;justify-content:flex-end;gap:10px}.edit-btn{display:inline-block;padding:11px 16px;border:0;border-radius:8px;text-decoration:none;font-weight:600;cursor:pointer}.primary{background:#1769aa;color:#fff}.secondary{background:#edf2f7;color:#34495e}
 #msg{display:none;padding:12px;border-radius:8px;margin-bottom:15px}#msg.error{display:block;background:#fff0f0;color:#a52828}
 @media(max-width:650px){.edit-grid{grid-template-columns:1fr}.edit-wrap{padding:18px 12px}.edit-card{padding:17px}}
@@ -70,16 +89,19 @@ body.patient-profile-page{height:auto;min-height:100vh;overflow-x:hidden;overflo
 <div class="edit-field"><label>Status</label><select name="patient_status"><?php foreach(['Outpatient','Admitted','Emergency','Discharged','Archived'] as $v): ?><option value="<?= eh($v) ?>" <?= $p['patient_status']===$v?'selected':'' ?>><?= eh($v) ?></option><?php endforeach; ?></select></div></div>
 
 <h3>Clinical Information</h3>
-<p class="clinical-help">One record per line. Separate fields with |. Leave a section blank to remove all its existing records. Dates must use YYYY-MM-DD.</p>
-<div class="edit-field"><label>Allergies (Allergen | Reaction | Severity)</label><textarea name="clinical_allergies" placeholder="Penicillin | Skin rash | Moderate"><?= eh($toLines($clinical['allergies'], ['allergy_name','reaction','severity'])) ?></textarea></div>
-<div class="edit-field"><label>Current Medications (Name | Dosage | Frequency)</label><textarea name="clinical_medications" placeholder="Paracetamol | 500 mg | Every 6 hours"><?= eh($toLines($clinical['medications'], ['medication_name','dosage','frequency'])) ?></textarea></div>
-<div class="edit-field"><label>Medical History (Condition | Description | Date)</label><textarea name="clinical_history" placeholder="Asthma | Diagnosed during childhood | 2015-06-10"><?= eh($toLines($clinical['history'], ['condition_name','description','diagnosis_date'])) ?></textarea></div>
-<div class="edit-field"><label>Diagnoses (Diagnosis | Notes | Date)</label><textarea name="clinical_diagnoses" placeholder="Acute bronchitis | For monitoring | 2026-12-08"><?= eh($toLines($clinical['diagnoses'], ['diagnosis','prognosis','diagnosis_date'])) ?></textarea></div>
-<div class="edit-field"><label>Laboratory Results (Test | Result | Reference range | Remarks | Date)</label><textarea name="clinical_labs" placeholder="Hemoglobin | 14 g/dL | 12-16 g/dL | Within range | 2026-12-08"><?= eh($toLines($clinical['labs'], ['test_name','result','reference_range','remarks','test_date'])) ?></textarea></div>
+<p class="clinical-help">Add each item separately. Use the Add button to include more records. Select dates using the calendar. Remove a record with its Remove button.</p>
+<div class="clinical-section" data-clinical-section="allergies"><div class="clinical-section-heading"><h4>Allergies</h4><button type="button" class="add-record" data-add-record>+ Add allergy</button></div><div class="clinical-rows"></div></div>
+<div class="clinical-section" data-clinical-section="medications"><div class="clinical-section-heading"><h4>Current medications</h4><button type="button" class="add-record" data-add-record>+ Add medication</button></div><div class="clinical-rows"></div></div>
+<div class="clinical-section" data-clinical-section="history"><div class="clinical-section-heading"><h4>Medical history</h4><button type="button" class="add-record" data-add-record>+ Add condition</button></div><div class="clinical-rows"></div></div>
+<div class="clinical-section" data-clinical-section="diagnoses"><div class="clinical-section-heading"><h4>Diagnoses</h4><button type="button" class="add-record" data-add-record>+ Add diagnosis</button></div><div class="clinical-rows"></div></div>
+<div class="clinical-section" data-clinical-section="labs"><div class="clinical-section-heading"><h4>Laboratory results</h4><button type="button" class="add-record" data-add-record>+ Add result</button></div><div class="clinical-rows"></div></div>
 <div class="edit-actions"><a class="edit-btn secondary" href="patient_profile.php?id=<?= (int)$id ?>">Cancel</a><button class="edit-btn primary" type="submit">Save Changes</button></div></form></main>
+<script src="clinical-fields.js"></script>
 <script>
+const initialClinical = <?= json_encode($clinicalForForm, JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_AMP|JSON_HEX_QUOT) ?>;
+initClinicalFields(document, initialClinical);
 const f=document.getElementById('editForm'),m=document.getElementById('msg');
 f.addEventListener('submit',async e=>{e.preventDefault();const b=f.querySelector('button');b.disabled=true;b.textContent='Saving...';m.className='';m.textContent='';
-try{const data=Object.fromEntries(new FormData(f).entries());const r=await fetch('update_patient.php',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':document.querySelector('meta[name="csrf-token"]').content},body:JSON.stringify(data)});const out=await r.json();if(!r.ok||!out.success)throw new Error(out.message||'Update failed.');location.href='patient_profile.php?id='+encodeURIComponent(data.patient_id);}
+try{const data=Object.assign(Object.fromEntries(new FormData(f).entries()), window.collectClinicalData());const r=await fetch('update_patient.php',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':document.querySelector('meta[name="csrf-token"]').content},body:JSON.stringify(data)});const out=await r.json();if(!r.ok||!out.success)throw new Error(out.message||'Update failed.');location.href='patient_profile.php?id='+encodeURIComponent(data.patient_id);}
 catch(err){m.className='error';m.textContent=err.message;b.disabled=false;b.textContent='Save Changes';}});
 </script></body></html>
