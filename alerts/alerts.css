@@ -520,3 +520,31 @@ body {
 
 /* Mobile responsive layout */
 @media(max-width:600px){html,body{width:100%;min-width:0;min-height:100%}body{padding:0;align-items:stretch}.phone-container{width:100%;max-width:none;min-height:100vh;min-height:100dvh;border-radius:0;box-shadow:none}.screen{width:100%;height:100vh;height:100dvh;min-height:0;padding-left:clamp(12px,4vw,16px);padding-right:clamp(12px,4vw,16px)}.alert-card,.notification-card{min-width:0;overflow-wrap:anywhere}}
+
+
+/* Clear all notifications action */
+.header-actions { flex-wrap: wrap; justify-content: flex-end; }
+.header-actions form { display: inline-flex; align-items: center; }
+.clear-all-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: 1px solid #fecaca;
+    border-radius: 9px;
+    padding: 8px 10px;
+    background: #fff1f2;
+    color: #b91c1c;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.clear-all-btn:hover { background: #ffe4e6; border-color: #fda4af; }
+.clear-all-btn:focus-visible { outline: 2px solid #ef4444; outline-offset: 2px; }
+@media(max-width:430px) {
+    .header-section { gap: 8px; }
+    .header-actions { gap: 6px; }
+    .mark-read-link { padding: 7px 8px; font-size: 10px; }
+    .clear-all-btn { padding: 7px 8px; font-size: 10px; }
+}
