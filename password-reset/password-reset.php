@@ -12,7 +12,7 @@ $sent = isset($_GET['sent']);
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MediQR - Reset Password</title>
-  <link rel="stylesheet" href="password-reset.css">
+  <link rel="stylesheet" href="password-reset.css?v=mobile2026">
   <script src="https://kit.fontawesome.com/464eb7faeb.js" crossorigin="anonymous"></script>
 </head>
 <body>
