@@ -236,3 +236,49 @@ body {
 
 /* Mobile responsive layout */
 @media(max-width:600px){html,body{width:100%;min-width:0;min-height:100%}body{min-height:100vh;min-height:100dvh;padding:0;align-items:stretch}.auth-container{width:100%;max-width:none;min-height:100vh;min-height:100dvh;border:0;border-radius:0;box-shadow:none;padding:clamp(24px,7vh,40px) clamp(20px,6vw,28px) 24px}}
+
+
+/* Refined mobile-first passkey experience */
+@media (max-width: 600px) {
+  html { min-height: 100%; background: #f3f7fc; }
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: max(18px, env(safe-area-inset-top)) 14px max(18px, env(safe-area-inset-bottom));
+    align-items: center;
+    background: radial-gradient(circle at 50% 0%, #e8f1ff 0, #f3f7fc 48%, #f7f9fc 100%);
+  }
+  .auth-container {
+    width: 100%;
+    max-width: 460px;
+    min-height: min-content;
+    margin: auto;
+    padding: clamp(28px, 6vh, 40px) clamp(20px, 6vw, 28px) 22px;
+    border: 1px solid rgba(226, 232, 240, .9);
+    border-radius: 28px;
+    box-shadow: 0 16px 42px rgba(15, 40, 75, .08);
+    background: rgba(255,255,255,.98);
+  }
+  .auth-header { margin-bottom: 22px; }
+  .logo-image-wrapper { width: 58px; height: 58px; }
+  .welcome-heading { font-size: 24px; }
+  .welcome-subtext { max-width: 340px; font-size: 14px; margin-bottom: 20px; }
+  .biometric-section { width: 100%; }
+  .biometric-section .form-group { max-width: none !important; margin-bottom: 12px !important; }
+  #passkey-identifier { min-height: 54px; font-size: 16px !important; border-radius: 14px !important; }
+  .scanner-hub { width: 154px; height: 154px; margin: 18px 0 24px; }
+  .fingerprint-btn { width: 104px; height: 104px; }
+  .fingerprint-graphic { font-size: 46px; }
+  .status-message { min-height: 40px; margin-bottom: 20px; line-height: 1.45; }
+  .fallback-btn { height: 54px; border-radius: 14px; margin-bottom: 8px; }
+  .auth-footer { margin-top: 22px; padding-top: 16px; align-items: flex-start; }
+  .security-text { font-size: 11px; line-height: 1.5; text-align: left; }
+}
+@media (max-width: 360px) {
+  body { padding-left: 10px; padding-right: 10px; }
+  .auth-container { padding-left: 17px; padding-right: 17px; border-radius: 22px; }
+}
+@media (max-height: 650px) and (max-width: 600px) {
+  body { align-items: flex-start; }
+  .auth-container { margin: 0 auto; }
+}
