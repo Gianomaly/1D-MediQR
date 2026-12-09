@@ -282,3 +282,50 @@ body {
 
 /* Mobile responsive layout */
 @media(max-width:600px){html,body{width:100%;min-width:0;min-height:100%}body{min-height:100vh;min-height:100dvh;padding:0;align-items:stretch}.auth-container{width:100%;max-width:none;min-height:100vh;min-height:100dvh;border:0;border-radius:0;box-shadow:none;padding:clamp(24px,7vh,40px) clamp(20px,6vw,28px) 24px}input,select,button{max-width:100%}}
+
+
+/* Refined mobile-first auth experience */
+@media (max-width: 600px) {
+  html { min-height: 100%; background: #f3f7fc; }
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: max(18px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
+    align-items: center;
+    background: radial-gradient(circle at 50% 0%, #e8f1ff 0, #f3f7fc 48%, #f7f9fc 100%);
+  }
+  .auth-container {
+    width: 100%;
+    max-width: 460px;
+    min-height: min-content;
+    margin: auto;
+    padding: clamp(28px, 6vh, 42px) clamp(22px, 6vw, 30px) 24px;
+    border: 1px solid rgba(226, 232, 240, .9);
+    border-radius: 28px;
+    box-shadow: 0 16px 42px rgba(15, 40, 75, .08);
+    background: rgba(255,255,255,.98);
+  }
+  .auth-header { margin-bottom: clamp(24px, 5vh, 34px); }
+  .logo-image-wrapper { width: 58px; height: 58px; margin-bottom: 10px; }
+  #app-title { font-size: 27px; }
+  #app-subtitle { font-size: 9px; letter-spacing: .9px; }
+  .auth-form-section { width: 100%; }
+  #Greeting { font-size: 25px; }
+  #logintext { font-size: 14px; margin-bottom: 22px; }
+  #login-form { gap: 18px; }
+  .loginlabel { font-size: 11px; }
+  #username, #password { height: 54px; border-radius: 14px; font-size: 16px; }
+  .field-icon { left: 17px; }
+  #signinbutton, .biometrics-login { height: 54px; border-radius: 14px; font-size: 15px; }
+  .divider { margin: 22px 0; }
+  #sign-up-text { margin-top: 24px; font-size: 14px; }
+  .bottom-texts { padding-top: 20px; margin-top: 28px; }
+}
+@media (max-width: 360px) {
+  body { padding-left: 10px; padding-right: 10px; }
+  .auth-container { padding-left: 18px; padding-right: 18px; border-radius: 22px; }
+}
+@media (max-height: 700px) and (max-width: 600px) {
+  body { align-items: flex-start; }
+  .auth-container { margin: 0 auto; }
+}
