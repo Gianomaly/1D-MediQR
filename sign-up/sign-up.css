@@ -312,3 +312,45 @@ body {
 }
 /* Mobile responsive layout */
 @media(max-width:600px){html,body{width:100%;min-width:0;min-height:100%}body{min-height:100vh;min-height:100dvh;padding:0;align-items:stretch}.auth-container{width:100%;max-width:none;min-height:100vh;min-height:100dvh;border:0;border-radius:0;box-shadow:none;padding:clamp(22px,6vh,34px) clamp(16px,5vw,24px) 24px}input,select,button{max-width:100%}}
+
+
+/* Refined mobile-first registration experience */
+@media (max-width: 600px) {
+  html { min-height: 100%; background: #f3f7fc; }
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: max(14px, env(safe-area-inset-top)) 12px max(14px, env(safe-area-inset-bottom));
+    align-items: flex-start;
+    background: radial-gradient(circle at 50% 0%, #e8f1ff 0, #f3f7fc 48%, #f7f9fc 100%);
+  }
+  .auth-container {
+    width: 100%;
+    max-width: 520px;
+    min-height: min-content;
+    margin: 0 auto;
+    padding: 28px clamp(18px, 5vw, 26px) 22px;
+    border: 1px solid rgba(226, 232, 240, .9);
+    border-radius: 26px;
+    box-shadow: 0 14px 36px rgba(15, 40, 75, .08);
+    background: rgba(255,255,255,.98);
+  }
+  .auth-header { margin-bottom: 22px; }
+  .logo-image-wrapper { width: 54px; height: 54px; }
+  .welcome-heading { font-size: 24px; }
+  .welcome-subtext { font-size: 14px; margin-bottom: 20px; }
+  .auth-form { gap: 14px; }
+  .form-group label { font-size: 11px; }
+  .input-wrapper input, .input-wrapper select { height: 52px; font-size: 16px; border-radius: 13px; }
+  .input-wrapper input { padding-left: 42px; }
+  .field-hint { font-size: 11px; }
+  .submit-btn { height: 54px; border-radius: 14px; font-size: 15px; }
+  .form-divider { margin: 18px 0; }
+  .alternative-action { margin-bottom: 16px; }
+  .notice-text { margin-top: 8px; }
+  .auth-footer { margin-top: 20px; padding-top: 14px; }
+}
+@media (max-width: 360px) {
+  body { padding-left: 8px; padding-right: 8px; }
+  .auth-container { padding-left: 16px; padding-right: 16px; border-radius: 22px; }
+}
