@@ -1,0 +1,48 @@
+MEDIQR PROJECT DETAILS
+======================
+
+Project name: MediQR
+Project type: Academic PHP/MySQL web-based patient information system prototype
+Primary purpose: QR-assisted lookup of patient information by authorized healthcare staff
+Repository: https://github.com/Gianomaly/1D-MediQR
+Live demonstration URL: https://mediqr.great-site.net
+
+PROJECT SUMMARY
+---------------
+MediQR provides separate administrative and staff workflows. Its source includes patient and staff management, patient profiles, QR lookup, clinical information sections, notifications, activity/access logging, password recovery, and WebAuthn/passkey endpoints.
+
+TECHNOLOGY
+----------
+- PHP
+- MySQL/MariaDB
+- PDO database access
+- HTML, CSS, and JavaScript
+- Composer dependencies for WebAuthn/passkey support
+- InfinityFree hosting (deployed demonstration)
+
+DATABASE
+--------
+Main schema file: mediqr_database.sql
+The repository SQL defines 15 tables, including staff_accounts, staff_roles, staff_details, departments, patients, patient_qr_codes, patient_allergies, patient_medications, medical_history, patient_diagnoses, laboratory_results, notifications, access_logs, activity_logs, and password_reset_tokens.
+
+The main SQL file includes initial lookup records for staff roles and departments. It does not include a complete ready-to-use patient/staff demo dataset.
+
+CONFIGURATION
+-------------
+The shared PDO connection is db.php. It loads private database and service settings from root config.php. The repository includes config.example.php as a template. Never place real credentials, API keys, or setup secrets in the repository.
+
+DEMONSTRATION SAFETY
+--------------------
+Use fictional patient and staff records only. Do not include real patient information, credentials, or API keys in screenshots, video, documentation, or public repositories. QR codes should contain opaque lookup tokens, not patient medical details.
+
+CURRENT DELIVERY STATUS
+-----------------------
+- Source code: Present in the GitHub repository.
+- Database schema: Present as mediqr_database.sql.
+- Documentation: System_User_Guide.md draft is included; screenshots and PDF export remain to be completed.
+- Promotional video: To be recorded/edited by the project team.
+- Final package: To be assembled and checked by the project team.
+
+IMPORTANT LIMITATION
+--------------------
+MediQR is an academic prototype and is not certified or reviewed as a production clinical record system. Real-world use requires formal security, privacy, legal, clinical, and operational review.
