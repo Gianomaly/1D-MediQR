@@ -407,3 +407,174 @@ body.patient-profile-page {
 
 /* Mobile responsive layout */
 @media(max-width:760px){body{height:auto;min-height:100vh;overflow:auto}.admin-app-container{width:100%;min-height:100vh;height:auto;flex-direction:column}.sidebar{width:100%;height:auto;flex:none;border-right:0;border-bottom:1px solid #e5e7eb}.sidebar-brand{padding:14px 16px}.sidebar-menu{flex-direction:row;overflow-x:auto;padding:8px 10px;gap:6px}.menu-item{flex:0 0 auto;white-space:nowrap;padding:10px 12px}.sidebar-footer{padding:10px 14px}.main-content{width:100%;min-width:0}.workspace{width:100%;max-width:100%;padding:16px}.table-container,.table-wrapper{max-width:100%;overflow-x:auto}table{min-width:620px}}@media(max-width:420px){.workspace{padding:12px}.sidebar-brand{padding:12px}.brand-logo-img{width:36px;height:36px}.sidebar-footer{gap:8px}.admin-info strong{overflow-wrap:anywhere}.menu-item{font-size:12px}}
+
+
+/* Fluid viewport sizing and responsive safeguards (visual design preserved). */
+html {
+    min-width: 320px;
+    min-height: 100%;
+}
+
+body {
+    width: 100%;
+    height: 100dvh;
+    min-height: 100dvh;
+}
+
+.admin-app-container {
+    width: 100%;
+    max-width: 100%;
+    height: 100dvh;
+    min-height: 0;
+    min-width: 0;
+}
+
+.sidebar {
+    flex: 0 0 clamp(220px, 20vw, 260px);
+    min-width: 0;
+}
+
+.main-content,
+.workspace {
+    min-width: 0;
+    min-height: 0;
+}
+
+.workspace {
+    padding: clamp(16px, 2.5vw, 32px);
+}
+
+.workspace > section {
+    width: 100%;
+    max-width: min(1100px, 100%);
+}
+
+.card-container,
+.admin-recent-activity,
+.admin-overview-card {
+    min-width: 0;
+}
+
+.card-header,
+.page-title-row {
+    flex-wrap: wrap;
+}
+
+.search-container {
+    min-width: min(220px, 100%);
+}
+
+.form-grid,
+.form-grid.cols-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.field,
+.clinical-input {
+    min-width: 0;
+}
+
+img,
+video,
+canvas {
+    max-width: 100%;
+    height: auto;
+}
+
+@media (max-width: 1000px) and (min-width: 761px) {
+    .workspace {
+        padding: 20px;
+    }
+
+    .admin-overview {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .admin-overview-card:last-child {
+        grid-column: 1 / -1;
+    }
+
+    .data-table th,
+    .data-table td {
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+}
+
+@media (max-width: 760px) {
+    body {
+        height: auto;
+        min-height: 100dvh;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+    .admin-app-container {
+        height: auto;
+        min-height: 100dvh;
+    }
+
+    .sidebar {
+        flex-basis: auto;
+        min-width: 0;
+    }
+
+    .workspace {
+        min-height: 0;
+    }
+
+    .workspace > section {
+        gap: 18px;
+    }
+
+    .form-grid,
+    .form-grid.cols-3 {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .admin-overview {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .admin-overview-card:last-child {
+        grid-column: auto;
+    }
+
+    .card-header {
+        align-items: stretch;
+    }
+
+    .search-container,
+    .search-filter {
+        width: 100%;
+    }
+
+    .page-title-row {
+        align-items: flex-start;
+        gap: 12px;
+    }
+}
+
+@media (max-width: 420px) {
+    .workspace {
+        padding: 12px;
+    }
+
+    .patient-form {
+        padding: 16px;
+    }
+
+    .form-actions {
+        flex-wrap: wrap;
+    }
+
+    .form-actions .btn {
+        flex: 1 1 100%;
+        justify-content: center;
+    }
+
+    .admin-recent-head {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

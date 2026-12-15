@@ -54,7 +54,7 @@ function require_login(): void {
 
 function require_role(string $requiredRole): void {
     require_login();
-    if (($_SESSION['role'] ?? '') !== $requiredRole) {
+    if (strtolower(trim((string)($_SESSION['role'] ?? ''))) !== strtolower(trim($requiredRole))) {
         http_response_code(403);
         exit('You are not authorized to access this page.');
     }
