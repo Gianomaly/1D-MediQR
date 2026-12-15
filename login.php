@@ -121,7 +121,12 @@ try {
     error_log('MediQR login activity log error: ' . $error->getMessage());
 }
 
-if ($staff['role_name'] === 'Administrator') {
+// Normalize the role label before routing. This remains database-schema neutral.
+$normalizedRole = strtolower(trim((string)$staff['role_name']));
+$isAdministrator = in_array($normalizedRole, ['administrator', 'admin'], true);
+$_SESSION['role'] = $isAdministrator ? 'Administrator' : $staff['role_name'];
+
+if ($isAdministrator) {
     header('Location: /admin/admin.php');
 } else {
     // Staff dashboards will be connected after the administrator workflow.
