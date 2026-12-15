@@ -600,3 +600,121 @@ body {
 
 /* Mobile responsive layout */
 @media(max-width:600px){html,body{width:100%;min-width:0;min-height:100%}body{padding:0;align-items:stretch}.phone-container{width:100%;max-width:none;min-height:100vh;min-height:100dvh;border-radius:0;box-shadow:none}.screen{width:100%;height:100vh;height:100dvh;min-height:0;padding-left:clamp(12px,4vw,16px);padding-right:clamp(12px,4vw,16px)}.dashboard-main{min-width:0}img,video,canvas{max-width:100%}}
+
+
+/* Responsive viewport sizing without changing the established staff-app styling. */
+html {
+    width: 100%;
+    min-width: 320px;
+}
+
+body {
+    min-height: 100dvh;
+}
+
+.phone-container {
+    min-height: min(844px, calc(100dvh - 32px));
+}
+
+.screen {
+    height: min(844px, calc(100dvh - 32px));
+    min-height: 560px;
+}
+
+.dashboard-main,
+.greeting-group,
+.card-content,
+.patient-info {
+    min-width: 0;
+}
+
+.promo-card {
+    width: 100%;
+}
+
+.card-content {
+    flex: 1 1 0;
+}
+
+.card-image-wrapper {
+    flex: 0 1 100px;
+    min-width: 0;
+}
+
+.qr-graphic {
+    max-width: 100%;
+}
+
+.cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.action-card {
+    min-width: 0;
+}
+
+.patient-card {
+    min-width: 0;
+}
+
+.patient-name,
+.patient-details {
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+    body {
+        min-height: 100dvh;
+    }
+
+    .phone-container {
+        min-height: 100dvh;
+    }
+
+    .screen {
+        height: 100dvh;
+        min-height: 0;
+    }
+}
+
+@media (max-width: 360px) {
+    .promo-card {
+        padding: 18px;
+        gap: 8px;
+    }
+
+    .card-title {
+        font-size: 21px;
+    }
+
+    .card-description {
+        font-size: 13px;
+    }
+
+    .qr-graphic {
+        width: 64px;
+    }
+
+    .quick-actions-section,
+    .recent-patients-section {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    .cards-grid {
+        gap: 8px;
+    }
+
+    .action-card {
+        padding: 16px 8px;
+    }
+
+    .card-heading {
+        font-size: 12px;
+    }
+
+    .card-subtext {
+        font-size: 10px;
+    }
+}
